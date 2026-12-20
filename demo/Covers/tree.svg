@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Binary context tree</title>
+  <rect width="800" height="200" fill="#f3ede3"/>
+  <g stroke="#997e52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M151 171L239 97 400 27 560 97 649 171M239 97l83 74M560 97l-82 74" stroke-width="6"/>
+    <g stroke="none" fill="#997e52">
+      <circle cx="151" cy="171" r="17"/>
+      <circle cx="239" cy="97" r="17"/>
+      <circle cx="400" cy="27" r="17"/>
+      <circle cx="560" cy="97" r="17"/>
+      <circle cx="649" cy="171" r="17"/>
+      <circle cx="322" cy="171" r="17"/>
+      <circle cx="478" cy="171" r="17"/>
+    </g>
+  </g>
+</svg>

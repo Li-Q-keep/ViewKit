@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "type": "collection",
+  "heading": "Reading List",
+  "query": "LIST topic + \" · \" + year\nFROM \"Library\"\nWHERE category = \"Papers\"\nSORT year DESC",
+  "layout": "cards",
+  "preset": "spotlight",
+  "pageSize": 3
+}

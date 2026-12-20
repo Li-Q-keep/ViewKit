@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Weighted contexts</title>
+  <rect width="800" height="200" fill="#ede9f6"/>
+  <g stroke="#82709f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M110 100L278 48 448 23M278 48L448 74M110 100L278 152 448 126M278 152L448 177M448 74L681 47M448 74L681 99"/>
+    <g stroke="none" fill="#82709f">
+      <circle cx="110" cy="100" r="12"/>
+      <circle cx="278" cy="48" r="12"/>
+      <circle cx="278" cy="152" r="12"/>
+      <circle cx="448" cy="23" r="12"/>
+      <circle cx="448" cy="74" r="12"/>
+      <circle cx="448" cy="126" r="12"/>
+      <circle cx="448" cy="177" r="12"/>
+      <circle cx="681" cy="47" r="12"/>
+      <circle cx="681" cy="99" r="12"/>
+    </g>
+    <circle cx="448" cy="74" r="25" opacity=".45" stroke-width="3"/>
+  </g>
+</svg>

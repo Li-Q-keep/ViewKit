@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "type": "heatmap",
+  "heading": "Concept Notes",
+  "query": "TABLE WITHOUT ID title, date AS day, 1 AS count\nFROM \"Concepts\"\nWHERE date\nSORT date ASC",
+  "fields": {
+    "date": "day",
+    "value": "count",
+    "title": "title"
+  },
+  "weeks": 5,
+  "end": "2026-12-13"
+}

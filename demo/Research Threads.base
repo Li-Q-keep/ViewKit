@@ -1,0 +1,11 @@
+filters:
+  and:
+    - file.inFolder("1 Projects/Demo")
+    - type == "project"
+views:
+  - type: viewkit-collection
+    name: Research Threads
+    preset: research
+    folder: 1 Projects/Demo
+    template: Templates/Research Project.md
+    columns: 2

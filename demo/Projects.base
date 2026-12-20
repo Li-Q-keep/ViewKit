@@ -1,0 +1,33 @@
+filters:
+  and:
+    - file.inFolder("Library")
+    - file.ext == "md"
+views:
+  - type: viewkit-collection
+    name: Projects
+    filters:
+      and:
+        - note.category == "Projects"
+    heading: 科研项目
+    layout: cards
+    pageSize: 3
+    columns: 3
+    showCover: false
+    showControls: false
+    density: compact
+    titleField: note.title
+    descriptionField: note.description
+    iconField: note.icon
+    colorField: note.color
+    statusField: note.status
+    linkField: file.path
+    actions: "工作笔记=file.path"
+    sort:
+      - property: note.rank
+        direction: ASC
+    order:
+      - note.icon
+      - note.title
+      - note.description
+      - note.status
+      - file.path

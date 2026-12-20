@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Probability simplex</title>
+  <rect width="800" height="200" fill="#e4f2ed"/>
+  <g stroke="#407d70" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M90 169L224 25 358 169ZM442 169L576 25 710 169Z" stroke-width="4"/>
+    <g stroke-width="2" opacity=".4">
+      <path d="M157 97h134l-67 72ZM509 97h134l-67 72Z"/>
+      <path d="M157 97L358 169M291 97L90 169M224 25V169M509 97L710 169M643 97L442 169M576 25V169"/>
+    </g>
+    <path d="M207 116L274 138M559 116L552 76" stroke="#967947" stroke-width="5"/>
+    <g stroke="none" fill="#407d70">
+      <circle cx="207" cy="116" r="10"/>
+      <circle cx="559" cy="116" r="10"/>
+    </g>
+    <g stroke="none" fill="#b38c54">
+      <circle cx="274" cy="138" r="10"/>
+      <circle cx="552" cy="76" r="10"/>
+    </g>
+  </g>
+</svg>

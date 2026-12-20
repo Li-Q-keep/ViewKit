@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Entropy of a binary distribution</title>
+  <rect width="800" height="200" fill="#e4f1f3"/>
+  <g stroke="#45818e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M90 172H710M400 22V172" stroke-width="2.5" opacity=".45"/>
+    <path d="M90 172C148 83 264 24 400 24S652 83 710 172" fill="#8abac2" fill-opacity=".2" stroke-width="6"/>
+    <g stroke="none" fill="#45818e">
+      <circle cx="90" cy="172" r="10"/>
+      <circle cx="400" cy="24" r="10"/>
+      <circle cx="710" cy="172" r="10"/>
+    </g>
+  </g>
+</svg>

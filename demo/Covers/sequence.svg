@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Sequential prediction</title>
+  <rect width="800" height="200" fill="#f6ede5"/>
+  <g stroke="#986546" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g stroke-width="4">
+      <path d="M75 153H166V48H257V153H439V48H530V153H621V48H712"/>
+      <path d="M75 48H712M75 153H712" opacity=".3" stroke-dasharray="3 14"/>
+    </g>
+    <g fill="#865c43" stroke="none" font-size="38" font-family="monospace" text-anchor="middle">
+      <text x="120" y="114">0</text>
+      <text x="211" y="114">1</text>
+      <text x="302" y="114">0</text>
+      <text x="393" y="114">0</text>
+      <text x="484" y="114">1</text>
+      <text x="575" y="114">0</text>
+      <text x="666" y="114">1</text>
+    </g>
+  </g>
+</svg>

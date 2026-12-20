@@ -1,0 +1,29 @@
+filters:
+  and:
+    - file.inFolder("Library")
+    - file.ext == "md"
+views:
+  - type: viewkit-collection
+    name: Library
+    heading: Research Library
+    layout: list
+    followProperties: true
+    listHeaders: auto
+    showCover: false
+    pageSize: 4
+    columns: 2
+    tabs: true
+    actions: "Slides=note.slides"
+    sort:
+      - property: rank
+        direction: ASC
+    order:
+      - file.name
+      - title
+      - description
+      - topic
+      - status
+      - category
+      - year
+      - rank
+      - slides

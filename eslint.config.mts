@@ -1,32 +1,17 @@
 import obsidianmd from 'eslint-plugin-obsidianmd';
-import globals from 'globals';
 import { globalIgnores, defineConfig } from 'eslint/config';
 
 export default defineConfig(
-	globalIgnores([
-		'node_modules',
-		'dist',
-		'esbuild.config.mjs',
-		'version-bump.mjs',
-		'versions.json',
-		'main.js',
-		'package.json',
-		'package-lock.json',
-		'tsconfig.json',
-	]),
+	// 只排除生成的文件。官方预设对 manifest、包信息和许可证各有独立规则。
+	globalIgnores(['node_modules', 'dist', 'main.js']),
+	...obsidianmd.configs.recommended,
 	{
+		files: ['**/*.{ts,mts,cts,tsx}'],
 		languageOptions: {
-			globals: {
-				...globals.browser,
-			},
 			parserOptions: {
-				projectService: {
-					allowDefaultProject: ['eslint.config.mts', 'manifest.json'],
-				},
+				projectService: { allowDefaultProject: ['eslint.config.mts'] },
 				tsconfigRootDir: import.meta.dirname,
-				extraFileExtensions: ['.json'],
 			},
 		},
 	},
-	...obsidianmd.configs.recommended,
 );

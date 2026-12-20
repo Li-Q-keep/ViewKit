@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Non-negativity of relative entropy</title>
+  <rect width="800" height="200" fill="#e6eef7"/>
+  <g stroke="#59799b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M30 100h66M704 100h66" stroke-width="2" opacity=".4"/>
+    <g fill="#506e90" font-size="96" text-anchor="middle" stroke="none" font-family="Georgia,Times New Roman,serif">
+      <text x="400" y="130">D(P ∥ Q) ≥ 0</text>
+    </g>
+  </g>
+</svg>

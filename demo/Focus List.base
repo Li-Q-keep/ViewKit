@@ -1,0 +1,40 @@
+filters:
+  and:
+    - file.inFolder("Library")
+    - file.ext == "md"
+properties:
+  note.topic:
+    displayName: 研究方向
+  note.year:
+    displayName: 年份
+  formula.age:
+    displayName: 发表至 2026 年
+formulas:
+  age: '2026 - year'
+views:
+  - type: viewkit-collection
+    name: Essentials
+    heading: Research Library
+    layout: list
+    followProperties: true
+    order:
+      - icon
+      - title
+      - description
+    sort:
+      - property: rank
+        direction: ASC
+  - type: viewkit-collection
+    name: Details
+    heading: Research Library
+    layout: list
+    followProperties: true
+    order:
+      - icon
+      - title
+      - topic
+      - year
+      - formula.age
+    sort:
+      - property: rank
+        direction: ASC

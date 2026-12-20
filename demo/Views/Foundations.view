@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "type": "links",
+  "heading": "Foundations",
+  "icon": "layers",
+  "density": "compact",
+  "columns": 2,
+  "tint": false,
+  "items": [
+    {
+      "title": "Entropy & Mutual Information",
+      "link": "Concepts/Entropy and Mutual Information.md",
+      "icon": "binary",
+      "color": "blue"
+    },
+    {
+      "title": "Information Divergence",
+      "link": "Concepts/KL Divergence.md",
+      "icon": "split",
+      "color": "green"
+    },
+    {
+      "title": "Source Coding",
+      "link": "Concepts/Source Coding.md",
+      "icon": "file-archive",
+      "color": "blue"
+    },
+    {
+      "title": "Channel Coding",
+      "link": "Concepts/Channel Coding.md",
+      "icon": "radio",
+      "color": "green"
+    },
+    {
+      "title": "Rate-Distortion Theory",
+      "link": "Concepts/Rate Distortion.md",
+      "icon": "audio-waveform",
+      "color": "blue"
+    },
+    {
+      "title": "Fano’s Inequality",
+      "link": "Concepts/Fano Inequality.md",
+      "icon": "sigma",
+      "color": "green"
+    }
+  ]
+}

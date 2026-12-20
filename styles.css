@@ -1,8 +1,1855 @@
-/*
+/* ViewKit components inherit the active Obsidian theme. */
+.viewkit {
+	--vk-pad: 15px;
+	--vk-gap: 12px;
+	--vk-min: 205px;
+	--vk-line: var(--background-modifier-border);
+	--vk-dim: var(--text-muted);
+	--vk-paper: var(--background-primary);
+	--vk-alt: var(--background-secondary);
+	--vk-small: var(--font-ui-smaller);
+	--vk-normal: var(--font-ui-small);
+	--vk-radius: 11px;
+	container: viewkit / inline-size;
+	color: var(--text-normal);
+	font-size: var(--vk-normal);
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+	min-width: 0;
+	text-align: start;
+	white-space: normal;
+}
+.viewkit[data-density='compact'],
+.viewkit .vk-canvas[data-density='compact'] {
+	--vk-pad: 11px;
+	--vk-gap: 9px;
+	--vk-min: 172px;
+}
+.viewkit[data-density='comfortable'],
+.viewkit .vk-canvas[data-density='comfortable'] {
+	--vk-pad: 20px;
+	--vk-gap: 16px;
+	--vk-min: 240px;
+	--vk-normal: var(--font-ui-medium);
+}
+.viewkit.vk-bases {
+	width: 100%;
+	height: 100%;
+	overflow: auto;
+	padding: var(--vk-pad);
+}
+.viewkit :is(.vk-header, .vk-top, .vk-actions, .vk-action, .vk-pages, .vk-switches, .vk-group, .vk-toggle) {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+.viewkit .vk-header {
+	gap: 9px;
+	margin-bottom: var(--vk-pad);
+}
+.viewkit .vk-heading {
+	font-size: 1.28em;
+	font-weight: 650;
+	letter-spacing: -0.015em;
+}
+.viewkit .vk-header .vk-icon {
+	font-size: 1.25em;
+}
+.viewkit .vk-count {
+	margin-inline-start: auto;
+	white-space: nowrap;
+	color: var(--vk-dim);
+}
+.viewkit .vk-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	color: var(--vk-ink);
+}
+.viewkit .vk-icon svg {
+	width: 1.15em;
+	height: 1.15em;
+	stroke-width: 1.8;
+}
+.viewkit .vk-tint {
+	background: color-mix(in srgb, var(--vk-ink) 11%, transparent);
+	padding: 0.4em;
+	border-radius: 8px;
+}
+.viewkit .vk-tools {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 11px;
+	margin-bottom: var(--vk-pad);
+}
+.viewkit input.vk-search {
+	box-sizing: border-box;
+	width: 100%;
+	height: 38px;
+	padding-inline: 14px;
+	border-radius: 24px;
+}
+.viewkit .vk-switches {
+	flex-wrap: wrap;
+}
+.viewkit .vk-group {
+	flex-wrap: wrap;
+	gap: 3px;
+	margin-inline-end: auto;
+}
+.viewkit button.vk-button,
+.viewkit select.vk-select {
+	font-size: var(--vk-normal);
+	font-weight: 450;
+	border-radius: 20px;
+	box-shadow: none;
+	min-height: 29px;
+	height: auto;
+	max-width: 100%;
+	color: var(--vk-dim);
+}
+.viewkit button.vk-button {
+	background: transparent;
+	border: 0;
+	padding: 4px 12px;
+	cursor: pointer;
+}
+.viewkit button.vk-button[aria-pressed='true'] {
+	color: var(--text-normal);
+	background-color: var(--background-modifier-hover);
+}
+@media (hover: hover) {
+	.viewkit button.vk-button:hover {
+		color: var(--text-normal);
+		background-color: var(--background-modifier-hover);
+	}
+}
+.viewkit button.vk-button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+.viewkit select.vk-select {
+	background-color: var(--vk-paper);
+	padding-inline-start: 10px;
+	border: 1px solid var(--vk-line);
+}
+.viewkit .vk-toggle {
+	gap: 5px;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.viewkit .vk-toggle input {
+	margin: 0;
+}
+.viewkit .vk-grid {
+	--vk-track: calc((100% - (var(--vk-cols) - 1) * var(--vk-gap)) / var(--vk-cols));
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--vk-min), var(--vk-track))), 1fr));
+	gap: var(--vk-gap);
+}
+.viewkit .vk-item {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	min-width: 0;
+	background: var(--vk-paper);
+	border: 1px solid var(--vk-line);
+	border-radius: var(--vk-radius);
+}
+.viewkit .vk-item:focus-within,
+.viewkit .vk-item:hover {
+	border-color: var(--background-modifier-border-hover);
+}
+.viewkit .vk-cover-frame {
+	position: relative;
+	flex: none;
+	width: 100%;
+	aspect-ratio: var(--vk-ratio);
+	background: var(--vk-alt);
+	overflow: hidden;
+}
+.viewkit .vk-cover-placeholder {
+	position: absolute;
+	inset: 8%;
+	display: grid;
+	align-content: center;
+	text-align: center;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	font-size: 1.12em;
+	line-height: 1.4;
+	font-weight: 600;
+	color: var(--vk-dim);
+}
+.viewkit img.vk-cover {
+	position: absolute;
+	inset: 0;
+	height: 100%;
+	width: 100%;
+	aspect-ratio: var(--vk-ratio);
+	object-fit: cover;
+	display: block;
+	margin: 0;
+	border-radius: 0;
+	background-color: var(--vk-alt);
+}
+.viewkit .vk-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	flex: 1;
+	padding: var(--vk-pad);
+}
+.viewkit :is(.vk-title, .vk-name) {
+	flex: 1;
+	font-weight: 600;
+	font-size: 1.05em;
+	line-height: 1.4;
+	min-width: 0;
+}
+.viewkit a:is(.vk-title, .vk-name, .vk-link) {
+	color: var(--text-normal);
+	text-decoration: none;
+	cursor: pointer;
+}
+.viewkit a:is(.vk-title, .vk-name, .vk-link, .vk-property-value):is(:hover, :focus-visible) {
+	color: var(--text-accent);
+	text-decoration: underline;
+}
+.viewkit .vk-status {
+	font-size: var(--vk-small);
+	color: var(--text-accent);
+	max-width: 40%;
+}
+.viewkit .vk-description {
+	color: var(--vk-dim);
+}
+.viewkit .vk-actions {
+	flex-wrap: wrap;
+	gap: 5px 12px;
+	margin-top: auto;
+	padding-top: 4px;
+	font-size: var(--vk-small);
+}
+.viewkit .vk-action {
+	gap: 4px;
+}
+/* 卡片把状态放在标题右侧，说明和短属性值各占一个层级。 */
+.viewkit :is(.vk-cards, .vk-gallery) .vk-body {
+	padding: calc(var(--vk-pad) * 0.85) var(--vk-pad);
+	gap: calc(var(--vk-pad) * 0.4);
+	line-height: 1.4;
+}
+.viewkit :is(.vk-cards, .vk-gallery) .vk-top {
+	flex-wrap: wrap;
+	row-gap: 4px;
+}
+.viewkit :is(.vk-cards, .vk-gallery) .vk-status {
+	flex: none;
+	padding: 2px 8px;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--interactive-accent) 8%, transparent);
+}
+.viewkit :is(.vk-cards, .vk-gallery) .vk-body > .vk-status {
+	align-self: flex-start;
+	max-width: 100%;
+}
+/* 仅截断 Bases 卡片中的单个字段，保留属性间的分隔点和换行。 */
+.viewkit.vk-bases
+	:is(.vk-cards, .vk-gallery)
+	:is(.vk-title, .vk-status, .vk-description, .vk-property-value) {
+	box-sizing: border-box;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.viewkit .vk-card-footer,
+.viewkit .vk-meta {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	min-width: 0;
+	gap: 3px 8px;
+}
+.viewkit .vk-card-footer {
+	padding-top: 2px;
+	color: var(--vk-dim);
+	font-size: var(--vk-small);
+}
+.viewkit .vk-card-footer .vk-actions {
+	margin: 0;
+	padding: 0;
+	font-size: inherit;
+}
+.viewkit .vk-meta {
+	flex: 1 1 11em;
+	max-width: 100%;
+	overflow: hidden;
+	column-gap: 15px;
+}
+.viewkit .vk-meta + .vk-actions {
+	margin-inline-start: auto;
+}
+.viewkit .vk-meta .vk-property {
+	position: relative;
+	max-width: 100%;
+}
+/* 分隔点位于间隙中，换行后的第一个值不会带着上行的分隔点。 */
+.viewkit .vk-meta .vk-property + .vk-property::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: -9px;
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background: var(--text-faint);
+}
+.viewkit .vk-meta a.vk-property-value {
+	color: var(--text-normal);
+	text-decoration: none;
+}
+/* 用一条共享轨道容纳表头和每行数据，溢出时只在结果区滚动。 */
+.viewkit .vk-list.vk-ordered {
+	display: grid;
+	grid-template-columns: minmax(var(--vk-row-min), 1fr);
+	min-width: 0;
+	max-width: 100%;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	gap: 0;
+}
+.viewkit .vk-list .vk-item {
+	border: 0;
+	border-bottom: 1px solid var(--vk-line);
+	border-radius: 0;
+}
+.viewkit .vk-list :is(.vk-columns, .vk-body) {
+	display: grid;
+	grid-template-columns: var(--vk-tracks);
+	column-gap: var(--vk-pad);
+	align-items: center;
+}
+.viewkit .vk-list .vk-body {
+	padding: 10px 2px;
+}
+.viewkit .vk-list .vk-actions {
+	grid-column: 1 / -1;
+	margin: 0;
+	padding: 0;
+}
+.viewkit .vk-pages {
+	justify-content: center;
+	gap: 4px;
+	margin-top: var(--vk-pad);
+	flex-wrap: wrap;
+}
+.viewkit .vk-pages button.vk-button {
+	width: 29px;
+	padding: 0;
+}
+.viewkit .vk-pages button[aria-current='page'] {
+	color: var(--vk-paper);
+	background: var(--text-normal);
+}
+.viewkit .vk-range,
+.viewkit .vk-empty {
+	color: var(--vk-dim);
+	text-align: center;
+	padding-top: 6px;
+	font-size: var(--vk-small);
+}
+.viewkit .vk-empty {
+	padding: 20px;
+	background: var(--vk-alt);
+	border-radius: var(--vk-radius);
+}
+@container viewkit (max-width: 620px) {
+	.viewkit .vk-group {
+		width: 100%;
+	}
+	.viewkit .vk-switches select {
+		flex: 1;
+	}
+}
+@container viewkit (max-width: 380px) {
+	.viewkit .vk-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.viewkit .vk-pages {
+		gap: 1px;
+	}
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+/* File and fenced block hosts */
+.viewkit.vk-file {
+	padding: clamp(10px, 4%, 36px);
+	max-width: 1060px;
+	margin: auto;
+}
+.viewkit.vk-embed {
+	margin-block: 0.75em;
+}
+.viewkit .vk-util {
+	position: absolute;
+	z-index: 2;
+	inset-inline-end: 2px;
+	top: 0;
+	display: flex;
+	gap: 2px;
+}
+.viewkit .vk-util .vk-button {
+	width: 28px;
+	padding: 0;
+	background: var(--vk-paper);
+}
+.viewkit .vk-util .vk-button svg {
+	width: 15px;
+	height: 15px;
+}
+.viewkit .vk-canvas .vk-header {
+	padding-inline-end: 62px;
+}
+.viewkit .vk-error {
+	color: var(--text-error);
+	background: var(--background-modifier-error);
+	padding: 10px 12px;
+	border-radius: 8px;
+}
+@media (hover: hover) {
+	.viewkit:is(.vk-file, .vk-embed):not(:hover, :focus-within) .vk-util {
+		opacity: 0;
+	}
+}
+.viewkit .vk-subtitle {
+	color: var(--vk-dim);
+	margin-bottom: var(--vk-pad);
+}
+.viewkit .vk-entry,
+.viewkit .vk-copy {
+	min-width: 0;
+}
+.viewkit .vk-copy {
+	flex: 1;
+}
+.viewkit .vk-copy .vk-description {
+	margin-top: 3px;
+}
+.viewkit .vk-copy .vk-actions {
+	padding-top: 8px;
+}
+.viewkit .vk-line {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.viewkit .vk-navigation .vk-entry {
+	border: 1px solid var(--vk-line);
+	border-radius: var(--vk-radius);
+	background: var(--vk-paper);
+}
+.viewkit .vk-navigation .vk-line {
+	flex-direction: column;
+	align-items: stretch;
+	padding: var(--vk-pad);
+	gap: 18px;
+}
+.viewkit .vk-navigation .vk-icon:not(.vk-action .vk-icon) {
+	font-size: 1.9em;
+	margin: 0.3em auto;
+}
+.viewkit .vk-navigation .vk-title {
+	font-size: 1.23em;
+}
+.viewkit .vk-navigation .vk-entry:hover {
+	border-color: var(--background-modifier-border-hover);
+}
+.viewkit .vk-links .vk-line {
+	padding-block: 2px;
+}
+.viewkit .vk-links .vk-link {
+	color: var(--text-accent);
+	font-weight: 500;
+}
+.viewkit .vk-links .vk-description,
+.viewkit .vk-framework .vk-description {
+	font-size: var(--vk-small);
+}
+.viewkit .vk-framework .vk-line {
+	padding: 6px 3px;
+	border-radius: 6px;
+}
+.viewkit .vk-framework summary.vk-line {
+	cursor: pointer;
+	list-style: none;
+}
+.viewkit .vk-framework summary.vk-line:hover {
+	background: var(--background-modifier-hover);
+}
+.viewkit .vk-framework summary.vk-line::before {
+	content: '';
+	width: 0.42em;
+	height: 0.42em;
+	border: solid var(--vk-dim);
+	border-width: 1.5px 1.5px 0 0;
+	transform: rotate(45deg);
+	flex: none;
+	margin-inline: 2px 3px;
+}
+.viewkit .vk-framework details[open] > summary.vk-line::before {
+	transform: rotate(135deg);
+}
+.viewkit .vk-branch {
+	border-inline-start: 1px solid var(--vk-line);
+	margin-inline-start: 8px;
+	padding-inline-start: var(--vk-pad);
+}
+.viewkit .vk-metrics {
+	--vk-min: 105px;
+}
+.viewkit .vk-metrics .vk-title {
+	color: var(--vk-dim);
+	font-weight: 450;
+}
+.viewkit .vk-value {
+	font-weight: 650;
+	font-size: 2em;
+	letter-spacing: -0.03em;
+	line-height: 1.4;
+	font-variant-numeric: tabular-nums;
+}
+.viewkit .vk-timeline .vk-entry {
+	position: relative;
+	margin-inline-start: 5px;
+	padding: 0 0 var(--vk-pad) 20px;
+}
+.viewkit .vk-timeline .vk-entry:not(:last-child)::after {
+	content: '';
+	position: absolute;
+	top: 0.8em;
+	bottom: -0.75em;
+	left: 0;
+	width: 1px;
+	background: var(--vk-line);
+}
+.viewkit .vk-timeline .vk-entry::before {
+	content: '';
+	position: absolute;
+	top: 0.5em;
+	left: -3.5px;
+	width: 8px;
+	height: 8px;
+	border-radius: 100%;
+	background: var(--text-accent);
+	z-index: 1;
+}
+.viewkit .vk-timeline .vk-line {
+	align-items: start;
+}
+.viewkit .vk-date {
+	font-size: var(--vk-small);
+	color: var(--vk-dim);
+	font-variant-numeric: tabular-nums;
+	min-width: 4em;
+	padding-top: 2px;
+}
+@container viewkit (max-width: 380px) {
+	.viewkit .vk-metrics {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr));
+	}
+	.viewkit .vk-timeline .vk-line {
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+	.viewkit .vk-date {
+		width: 100%;
+	}
+}
 
-If your plugin does not need CSS, delete this file.
+/* Parameter editor */
+.viewkit.vk-editor {
+	width: min(1000px, 94vw);
+	max-width: 96vw;
+}
+.viewkit .vk-editor-content {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-height: 0;
+	max-height: calc(88vh - 85px);
+	max-height: calc(88dvh - 85px);
+}
+.viewkit .vk-templates,
+.viewkit .vk-editor-footer,
+.viewkit .vk-editor-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.viewkit .vk-templates {
+	gap: 5px;
+}
+.viewkit button.vk-template {
+	flex: 1 1 auto;
+	gap: 7px;
+	padding: 9px;
+	border-radius: 9px;
+	border: 1px solid var(--vk-line);
+}
+.viewkit button.vk-template[aria-pressed='true'] {
+	background: color-mix(in srgb, var(--interactive-accent) 9%, transparent);
+	border-color: var(--interactive-accent);
+	color: var(--text-normal);
+}
+.viewkit .vk-editor-split {
+	display: grid;
+	grid-template-columns: minmax(300px, 4fr) minmax(0, 5fr);
+	min-height: 0;
+	gap: 16px;
+	overflow: hidden;
+}
+.viewkit .vk-form,
+.viewkit .vk-editor-aside {
+	overflow: auto;
+	min-width: 0;
+}
+.viewkit .vk-form {
+	padding: 2px 10px 4px 2px;
+}
+.viewkit .vk-editor-aside {
+	background: var(--vk-alt);
+	border-radius: var(--vk-radius);
+	padding: 16px;
+}
+.viewkit .vk-preview {
+	border-radius: var(--vk-radius);
+	background: var(--vk-paper);
+	padding: 16px;
+}
+.viewkit .vk-section-name {
+	font-size: var(--vk-normal);
+	font-weight: 600;
+	margin: 0 0 10px;
+}
+.viewkit .vk-form .vk-section-name {
+	padding-top: 12px;
+	border-top: 1px solid var(--vk-line);
+}
+.viewkit .vk-editor-row {
+	margin-bottom: 12px;
+}
+.viewkit .vk-pair {
+	display: grid;
+	grid-template-columns: 3fr 2fr;
+	gap: 10px;
+}
+.viewkit .vk-field {
+	display: grid;
+	min-width: 0;
+	gap: 4px;
+	color: var(--vk-dim);
+	margin-bottom: 10px;
+}
+.viewkit .vk-field > span {
+	font-size: var(--vk-small);
+}
+.viewkit .vk-field input[type='text'] {
+	min-width: 0;
+	width: 100%;
+	height: 33px;
+}
+.viewkit .vk-field input[readonly] {
+	color: var(--vk-dim);
+	background: var(--vk-alt);
+}
+.viewkit .vk-edit-entry {
+	border: 1px solid var(--vk-line);
+	border-radius: 9px;
+	margin-bottom: 6px;
+}
+.viewkit .vk-edit-entry > summary {
+	padding: 9px 10px;
+	font-weight: 550;
+	cursor: pointer;
+}
+.viewkit .vk-edit-entry[open] > summary {
+	color: var(--text-accent);
+}
+.viewkit .vk-entry-form {
+	padding: 0 10px 8px;
+}
+.viewkit .vk-edit-entry .vk-edit-entry .vk-entry-form {
+	padding-inline: 5px;
+	min-width: 185px;
+}
+.viewkit .vk-entries > button.vk-button {
+	text-align: start;
+	color: var(--text-accent);
+}
+.viewkit .vk-entries > .vk-editor-row {
+	flex-wrap: nowrap;
+	margin: 0;
+}
+.viewkit .vk-entries > .vk-editor-row > label {
+	flex: 2;
+}
+.viewkit .vk-entries > .vk-editor-row > label:first-child {
+	flex: 1;
+}
+.viewkit .vk-entry-form > .vk-editor-row {
+	margin: 6px 0 0;
+	gap: 2px;
+}
+.viewkit .vk-entry-form .vk-editor-row button.vk-button {
+	padding: 5px 8px;
+}
+.viewkit .vk-entry-form > .vk-editor-row button:last-child {
+	margin-inline-start: auto;
+	color: var(--text-error);
+}
+.viewkit .vk-editor-footer {
+	padding-top: 12px;
+	border-top: 1px solid var(--vk-line);
+}
+.viewkit .vk-editor-footer .vk-error {
+	flex: 1;
+	min-width: 80px;
+	color: var(--text-error);
+}
+.viewkit button.vk-save {
+	padding: 6px 20px;
+	color: var(--text-on-accent);
+	background: var(--interactive-accent);
+}
+.viewkit button.vk-save:hover {
+	color: var(--text-on-accent);
+	background: var(--interactive-accent-hover);
+}
+@container viewkit (max-width: 680px) {
+	.viewkit .vk-editor-content {
+		gap: 10px;
+	}
+	.viewkit .vk-editor-split {
+		grid-template-columns: minmax(0, 1fr);
+		overflow: auto;
+	}
+	.viewkit .vk-form,
+	.viewkit .vk-editor-aside {
+		overflow: visible;
+	}
+	.viewkit .vk-form {
+		padding-inline: 3px;
+	}
+	.viewkit .vk-editor-aside,
+	.viewkit .vk-preview {
+		padding: 10px;
+	}
+	.viewkit button.vk-template {
+		padding: 6px;
+	}
+}
 
-*/
+.viewkit .vk-editor-footer .vk-error:empty {
+	background: none;
+	padding: 0;
+}
+.viewkit.vk-file,
+.viewkit.vk-embed {
+	position: relative;
+}
+
+/* Local category filters */
+.viewkit .vk-tabs:not([hidden]) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+.viewkit .vk-tabs button.vk-button {
+	border: 1px solid var(--vk-line);
+	padding: 3px 12px;
+}
+.viewkit .vk-tabs button.vk-button[aria-pressed='true'] {
+	color: var(--vk-paper);
+	background: var(--text-normal);
+	border-color: var(--text-normal);
+}
+/* Week columns run Monday to Sunday. Small panes scroll horizontally. */
+.viewkit .vk-heat-scroll {
+	max-width: 100%;
+	overflow: auto;
+	padding-block: 2px;
+}
+.viewkit .vk-heatmap {
+	--vk-space: clamp(2px, 0.45cqw, 4px);
+	display: grid;
+	gap: var(--vk-space);
+	grid-auto-flow: column;
+	grid-template-columns: repeat(var(--vk-weeks), minmax(6px, 1fr));
+	grid-template-rows: repeat(7, auto);
+	max-width: calc(var(--vk-weeks) * 25px);
+}
+.viewkit .vk-day {
+	aspect-ratio: 1;
+	border-radius: 18%;
+	background: color-mix(in srgb, var(--color-blue) 8%, var(--vk-alt));
+}
+.viewkit .vk-day[data-level='1'] {
+	background: color-mix(in srgb, var(--color-blue) 24%, var(--vk-alt));
+}
+.viewkit .vk-day[data-level='2'] {
+	background: color-mix(in srgb, var(--color-blue) 44%, var(--vk-alt));
+}
+.viewkit .vk-day[data-level='3'] {
+	background: color-mix(in srgb, var(--color-blue) 68%, var(--vk-alt));
+}
+.viewkit .vk-day[data-level='4'] {
+	background: color-mix(in srgb, var(--color-blue) 85%, var(--vk-alt));
+}
+.viewkit .vk-day:hover {
+	box-shadow: inset 0 0 0 1px var(--vk-dim);
+}
+.viewkit .vk-future {
+	visibility: hidden;
+}
+
+/* Query preview and field mapping */
+.viewkit .vk-hint {
+	color: var(--vk-dim);
+	font-size: var(--vk-small);
+}
+.viewkit .vk-entry-form .vk-hint {
+	margin-bottom: 8px;
+}
+.viewkit .vk-field textarea.vk-query {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	min-height: 90px;
+	resize: vertical;
+	font: var(--vk-small) / 1.5 var(--font-monospace);
+	white-space: pre-wrap;
+	padding: 8px;
+}
+.viewkit .vk-field :is(input[type='number'], input[type='date'], select.vk-select) {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	height: 33px;
+	border-radius: 6px;
+}
+.viewkit .vk-rule {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+	align-items: end;
+	gap: 5px;
+	margin-bottom: 10px;
+}
+.viewkit .vk-rule .vk-field {
+	margin: 0;
+}
+.viewkit .vk-rule button.vk-button {
+	padding: 4px;
+}
+.viewkit button:is(.vk-run-query, .vk-reuse, .vk-add-filter) {
+	color: var(--text-accent);
+}
+.viewkit button.vk-run-query {
+	background-color: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+}
+@container viewkit (max-width: 440px) {
+	.viewkit .vk-rule {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.viewkit .vk-templates {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+	}
+	.viewkit .vk-templates button {
+		flex: none;
+	}
+}
+
+/* 图标与颜色选择器只在参数编辑器内使用 */
+.viewkit .vk-picker-field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 33px;
+	align-items: end;
+	gap: 4px;
+	min-width: 0;
+	margin-bottom: 10px;
+}
+.viewkit .vk-picker-field .vk-field {
+	margin: 0;
+}
+.viewkit .vk-picker-field > button.vk-button {
+	height: 33px;
+	padding: 0;
+	border-radius: 7px;
+	border: 1px solid var(--vk-line);
+	color: var(--text-normal);
+}
+.viewkit .vk-picker-field > button.vk-button[aria-expanded='true'] {
+	border-color: var(--interactive-accent);
+}
+.viewkit .vk-pick-color::before,
+.viewkit .vk-swatch::before {
+	display: block;
+	content: '';
+	width: 17px;
+	height: 17px;
+	flex: none;
+	border-radius: 50%;
+	background: var(--vk-choice);
+}
+.viewkit .vk-picker-panel {
+	grid-column: 1 / -1;
+	min-width: 0;
+	padding: 10px;
+	margin-bottom: 10px;
+	border: 1px solid var(--vk-line);
+	border-radius: 9px;
+	background: var(--vk-alt);
+}
+.viewkit .vk-picker-panel .vk-icon-search {
+	width: 100%;
+	margin-bottom: 8px;
+}
+.viewkit .vk-icon-grid,
+.viewkit .vk-palette {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(66px, 100%), 1fr));
+	gap: 4px;
+}
+.viewkit .vk-picker-panel button:is(.vk-icon-choice, .vk-swatch) {
+	display: flex;
+	gap: 4px;
+	min-width: 0;
+	border-radius: 6px;
+	padding: 6px 3px;
+	background: var(--vk-paper);
+	color: var(--text-normal);
+}
+.viewkit .vk-picker-panel button.vk-icon-choice {
+	flex-direction: column;
+}
+.viewkit .vk-icon-choice > span {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--vk-dim);
+	font-size: var(--vk-small);
+}
+.viewkit .vk-picker-panel button.vk-button:is(:focus-visible, [aria-pressed='true']) {
+	box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+.viewkit .vk-picker-nav,
+.viewkit .vk-picker-footer,
+.viewkit .vk-custom-label {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	margin-top: 6px;
+}
+.viewkit .vk-picker-footer {
+	border-top: 1px solid var(--vk-line);
+	padding-top: 5px;
+}
+.viewkit .vk-picker-panel button.vk-button:is(.vk-picker-reset, .vk-picker-close) {
+	padding: 4px 6px;
+}
+.viewkit .vk-custom-label {
+	padding: 4px 6px;
+	color: var(--vk-dim);
+}
+.viewkit .vk-custom-color {
+	cursor: pointer;
+}
+
+/* Dataview 指标的错误仅在对应条目内显示。 */
+.viewkit .vk-metric-error {
+	color: var(--text-error);
+	font-size: var(--vk-small);
+	overflow-wrap: anywhere;
+}
+.viewkit .vk-metric-editor > .vk-select {
+	margin-block: 6px;
+}
+.viewkit .vk-metric-editor .vk-editor-row {
+	margin-block: 0 8px;
+}
+.viewkit .vk-metric-editor .vk-test-metric {
+	color: var(--text-accent);
+	background: var(--background-modifier-hover);
+}
+.viewkit .vk-metric-editor output {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* 新建组件优先生成可直接粘贴的 Markdown 围栏。 */
+.viewkit .vk-block-panel {
+	margin-top: 14px;
+	border-top: 1px solid var(--vk-line);
+	padding-top: 10px;
+}
+.viewkit .vk-block-panel summary {
+	font-weight: 600;
+	cursor: pointer;
+}
+.viewkit .vk-block-code,
+.viewkit .vk-metric-editor textarea.vk-query {
+	width: 100%;
+	margin: 7px 0;
+	box-sizing: border-box;
+	border: 1px solid var(--vk-line);
+	border-radius: 7px;
+	background: var(--vk-paper);
+	padding: 10px;
+	color: var(--text-normal);
+	font: var(--vk-small) / 1.5 var(--font-monospace);
+	resize: vertical;
+	white-space: pre-wrap;
+}
+.viewkit .vk-block-code {
+	height: clamp(130px, 24vh, 285px);
+}
+.viewkit .vk-inline-hint {
+	font-size: var(--vk-small);
+	color: var(--vk-dim);
+	margin-bottom: 12px;
+}
+.viewkit button.vk-save[hidden] {
+	display: none;
+}
+.viewkit button.vk-copy-block {
+	color: var(--text-accent);
+}
+.viewkit button.vk-primary-copy {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+.viewkit button.vk-primary-copy:hover {
+	background: var(--interactive-accent-hover);
+	color: var(--text-on-accent);
+}
+.viewkit .vk-metric-editor .vk-hint {
+	font-size: var(--vk-small);
+}
+.viewkit .vk-editor-aside {
+	min-width: 0;
+}
+.viewkit .vk-editor-footer .vk-error:not(:empty) {
+	flex-basis: 100%;
+}
+.viewkit .vk-editor-content {
+	overflow: auto;
+}
+
+/* 列表在固定字段和原生自选字段下共用标题、图标、行高和列宽规则。 */
+.viewkit .vk-toggle[hidden] {
+	display: none;
+}
+.viewkit .vk-ordered .vk-status {
+	max-width: 100%;
+}
+.viewkit .vk-icon-link {
+	display: inline-flex;
+	text-decoration: none;
+}
+.viewkit .vk-property {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+.viewkit .vk-property-value {
+	font-variant-numeric: tabular-nums;
+	min-width: 0;
+	max-width: 100%;
+}
+.viewkit .vk-list .vk-property-value {
+	color: var(--vk-dim);
+	font-size: inherit;
+	text-decoration: none;
+}
+.viewkit a.vk-property-value {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.viewkit .vk-columns {
+	color: var(--vk-dim);
+	border-bottom: 1px solid var(--vk-line);
+	padding: 6px 2px;
+}
+.viewkit .vk-columns > span {
+	font-size: var(--vk-small);
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.viewkit .vk-ordered .vk-body > * {
+	min-width: 0;
+}
+.viewkit .vk-switches .vk-select {
+	min-width: 0;
+	max-width: 100%;
+}
+
+/* 窄面板也可以独立滚动分类或列表，保持搜索、排序和页码可见。 */
+@container viewkit (max-width: 520px) {
+	.viewkit .vk-tools {
+		gap: 7px;
+	}
+	.viewkit .vk-tabs:not([hidden]) {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		overscroll-behavior-inline: contain;
+		scrollbar-width: none;
+	}
+	.viewkit .vk-tabs button.vk-button {
+		flex: none;
+		white-space: nowrap;
+		padding-inline: 7px;
+	}
+	.viewkit .vk-group {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.viewkit .vk-group button.vk-button {
+		min-width: 0;
+		padding-inline: 3px;
+	}
+	.viewkit .vk-switches .vk-select {
+		flex: 1 1 0;
+	}
+	.viewkit .vk-switches .vk-toggle {
+		justify-content: center;
+	}
+	.viewkit .vk-switches:has(.vk-toggle:not([hidden])) .vk-select {
+		flex-basis: 40%;
+	}
+	.viewkit .vk-list .vk-body {
+		padding-block: 8px;
+	}
+	.viewkit .vk-branch {
+		margin-inline-start: 3px;
+		padding-inline-start: 7px;
+	}
+	.viewkit .vk-editor-footer {
+		gap: 5px;
+		justify-content: flex-end;
+		padding-top: 8px;
+	}
+	.viewkit .vk-editor-footer .vk-error:empty {
+		display: none;
+	}
+	.viewkit .vk-editor-footer button.vk-button {
+		padding-inline: 9px;
+	}
+	.viewkit .vk-edit-entry .vk-edit-entry .vk-entry-form {
+		min-width: 0;
+		padding-inline: 3px;
+	}
+	.viewkit .vk-editor-split {
+		overscroll-behavior: contain;
+		scroll-padding-block: 12px;
+	}
+	.viewkit .vk-pair {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+}
+@container viewkit (max-width: 350px) {
+	.viewkit .vk-pair {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+	.viewkit .vk-entries > .vk-editor-row {
+		flex-wrap: wrap;
+	}
+	.viewkit .vk-entries > .vk-editor-row > label:first-child {
+		flex-basis: 100%;
+	}
+}
+
+/* 触摸设备没有悬停状态，编辑入口需要一直可点。按钮尺寸独立于卡片文字密度。 */
+@media (pointer: coarse), (hover: none) {
+	.viewkit .vk-ordered {
+		scroll-snap-type: x proximity;
+	}
+	.viewkit .vk-columns > span {
+		scroll-snap-align: start;
+	}
+	.viewkit .vk-meta .vk-property-value {
+		display: block;
+		min-height: 24px;
+		line-height: 24px;
+		min-width: min(24px, 100%);
+	}
+	.viewkit .vk-templates {
+		scrollbar-width: none;
+	}
+	.viewkit .vk-util {
+		opacity: 1;
+	}
+	.viewkit .vk-util .vk-button,
+	.viewkit .vk-pages button.vk-button {
+		width: 40px;
+		height: 40px;
+	}
+	.viewkit .vk-canvas .vk-header {
+		min-height: 40px;
+		padding-inline-end: 86px;
+	}
+	.viewkit .vk-util + .vk-canvas:not(:has(> .vk-header)) {
+		padding-top: 44px;
+	}
+	.viewkit button.vk-button,
+	.viewkit select.vk-select,
+	.viewkit .vk-toggle,
+	.viewkit .vk-field input,
+	.viewkit input.vk-search,
+	.viewkit .vk-icon-search,
+	.viewkit .vk-edit-entry > summary,
+	.viewkit .vk-framework summary.vk-line {
+		min-height: 40px;
+	}
+	.viewkit .vk-action .vk-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 32px;
+	}
+	.viewkit .vk-field select.vk-select {
+		height: 40px;
+	}
+	.viewkit .vk-picker-field {
+		grid-template-columns: minmax(0, 1fr) 40px;
+	}
+	.viewkit :is(input[type='text'], input[type='search'], input[type='number'], input[type='date']),
+	.viewkit .vk-field textarea.vk-query,
+	.viewkit .vk-block-code {
+		font-size: max(16px, var(--vk-normal));
+	}
+	.viewkit .vk-templates,
+	.viewkit .vk-editor-footer {
+		flex-shrink: 0;
+	}
+	.viewkit .vk-templates,
+	.viewkit .vk-heat-scroll {
+		overscroll-behavior-inline: contain;
+	}
+	.viewkit .vk-editor-footer {
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+	}
+}
+/* 窄屏和不支持容器查询的移动 WebView 都可滚动到预览。 */
+@media (max-width: 680px), (max-height: 530px) {
+	.viewkit .vk-editor-split {
+		grid-template-columns: minmax(0, 1fr);
+		overflow: auto;
+	}
+	.viewkit .vk-form,
+	.viewkit .vk-editor-aside {
+		overflow: visible;
+	}
+	.viewkit .vk-pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (max-height: 530px) {
+	.viewkit .vk-editor-content {
+		display: block;
+		overflow: auto;
+		max-height: calc(100vh - 100px);
+		max-height: calc(100dvh - 100px);
+	}
+	.viewkit .vk-editor-split {
+		overflow: visible;
+	}
+	.viewkit .vk-templates,
+	.viewkit .vk-editor-split {
+		margin-bottom: 8px;
+	}
+}
+
+/* Research Threads 复用 Collection 的主题、控件和分页。 */
+:is(.viewkit.vk-threads, .viewkit .vk-threads) {
+	--vk-thread-pad: var(--vk-pad);
+	--vk-thread-gap: calc(var(--vk-gap) * 0.65);
+	min-width: 0;
+}
+.viewkit.vk-embed .vk-threads {
+	box-sizing: border-box;
+	padding: var(--vk-pad);
+	border: 1px solid var(--vk-line);
+	border-radius: calc(var(--vk-radius) + 4px);
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header {
+	flex-wrap: nowrap;
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-tools[hidden] {
+	display: none;
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header > .vk-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	flex: none;
+	min-width: 29px;
+	padding-inline: 6px;
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header > button.vk-thread-new {
+	padding-inline: 11px;
+	color: var(--text-on-accent);
+	background: var(--interactive-accent);
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header > button.vk-thread-new:hover {
+	background: var(--interactive-accent-hover);
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header > .vk-button svg {
+	width: 17px;
+	height: 17px;
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-heading {
+	line-height: 1.3;
+	min-width: 0;
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-tabs button.vk-button {
+	border-color: transparent;
+	font-variant-numeric: tabular-nums;
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-switches .vk-select {
+	text-overflow: ellipsis;
+}
+.viewkit .vk-thread-grid {
+	--vk-min: 22em;
+}
+.viewkit .vk-thread {
+	container: vk-card / inline-size;
+	gap: var(--vk-thread-gap);
+	padding: var(--vk-thread-pad);
+}
+.viewkit
+	:is(
+		.vk-thread-head,
+		.vk-thread-state,
+		.vk-resume-head,
+		.vk-thread-links,
+		.vk-thread-domains,
+		.vk-thread-milestone,
+		.vk-thread-meta
+	) {
+	display: flex;
+	align-items: center;
+	gap: 4px 7px;
+	min-width: 0;
+}
+.viewkit .vk-thread-head > .vk-tint {
+	padding: 0.36em;
+}
+.viewkit .vk-thread-copy {
+	flex: 1;
+	min-width: 0;
+}
+/* 卡片仅截断显示，保留底层属性与双链全文。 */
+.viewkit
+	.vk-thread
+	:where(
+		.vk-thread-title,
+		.vk-thread-summary,
+		.vk-thread-progress,
+		.vk-resume-text,
+		.vk-thread-milestone > span:not(.vk-icon)
+	) {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+.viewkit .vk-thread-title {
+	-webkit-line-clamp: var(--vk-title-lines, 2);
+	font-size: 1.07em;
+	font-weight: 650;
+	line-height: 1.35;
+	letter-spacing: -0.01em;
+}
+.viewkit :is(.vk-thread-title, .vk-thread-link, .vk-thread-domain) {
+	color: var(--text-normal);
+	text-decoration: none;
+}
+.viewkit a:is(.vk-thread-title, .vk-thread-link, .vk-thread-domain) {
+	cursor: pointer;
+}
+.viewkit a:is(.vk-thread-title, .vk-thread-domain):is(:hover, :focus-visible) {
+	color: var(--text-accent);
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+.viewkit .vk-thread-summary {
+	-webkit-line-clamp: var(--vk-summary-lines, 2);
+	color: var(--vk-dim);
+}
+.viewkit .vk-thread-progress {
+	-webkit-line-clamp: var(--vk-progress-lines, 2);
+	color: var(--vk-dim);
+}
+.viewkit .vk-thread-summary + .vk-thread-progress {
+	margin-top: -3px;
+}
+.viewkit
+	:is(
+		.vk-thread-progress,
+		.vk-thread-meta,
+		.vk-thread-links,
+		.vk-thread-state,
+		.vk-thread-milestone,
+		.vk-resume-memo
+	) {
+	font-size: var(--vk-small);
+}
+.viewkit .vk-thread-state {
+	max-width: 54%;
+	gap: 3px;
+}
+.viewkit
+	.vk-thread
+	:is(
+		.vk-thread-stage,
+		.vk-thread-status,
+		.vk-thread-domain,
+		.vk-resume-memo,
+		.vk-thread-meta > span,
+		.vk-thread-link > span:not(.vk-icon)
+	) {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.viewkit .vk-thread :is(.vk-thread-stage, .vk-thread-status) {
+	display: block;
+	font-size: inherit;
+	font-weight: 550;
+	line-height: 1.4;
+	height: auto;
+	min-height: 0;
+	padding: 3px 7px;
+	border: 0;
+	border-radius: 1em;
+	box-shadow: none;
+}
+.viewkit .vk-thread .vk-thread-status {
+	color: color-mix(in srgb, var(--vk-status-color, var(--color-green)) 68%, var(--text-normal));
+	background: color-mix(in srgb, var(--vk-status-color, var(--color-green)) 13%, transparent);
+}
+.viewkit .vk-thread .vk-thread-stage {
+	color: color-mix(in srgb, var(--vk-stage-color, var(--text-accent)) 80%, var(--text-normal));
+	background: transparent;
+	padding-inline: 4px;
+}
+.viewkit .vk-thread :is(button.vk-thread-menu, .vk-resume-head button, button.vk-thread-add) {
+	flex: none;
+	padding: 3px 5px;
+	min-width: 26px;
+	min-height: 26px;
+}
+.viewkit .vk-resume-head button:first-of-type,
+.viewkit .vk-thread-add {
+	margin-inline-start: auto;
+}
+.viewkit .vk-thread-add + .vk-thread-add {
+	margin-inline-start: 0;
+}
+.viewkit .vk-thread button svg {
+	width: 16px;
+	height: 16px;
+}
+.viewkit .vk-resume {
+	min-width: 0;
+	border-radius: calc(var(--vk-radius) - 2px);
+	background: color-mix(in srgb, var(--vk-alt) 64%, var(--vk-paper));
+	padding: 5px 10px 8px;
+}
+.viewkit .vk-resume-head {
+	column-gap: 7px;
+	font-size: 0.95em;
+	font-weight: 550;
+}
+.viewkit .vk-resume-text {
+	-webkit-line-clamp: var(--vk-resume-lines, 2);
+	margin-top: 2px;
+	line-height: 1.5;
+	white-space: pre-line;
+}
+.viewkit .vk-thread-milestone > span:not(.vk-icon) {
+	-webkit-line-clamp: var(--vk-milestone-lines, 1);
+}
+.viewkit .vk-thread .vk-expanded,
+.viewkit .vk-thread-milestone > span.vk-expanded:not(.vk-icon) {
+	-webkit-line-clamp: unset;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.viewkit :is(.vk-resume-memo, .vk-thread-milestone, .vk-thread-meta) {
+	color: var(--vk-dim);
+}
+.viewkit .vk-thread-links {
+	flex-wrap: wrap;
+	margin-top: auto;
+	padding-top: 5px;
+	border-top: 1px solid var(--vk-line);
+	gap: 3px;
+}
+.viewkit .vk-thread .vk-thread-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	border-radius: 7px;
+	padding: 3px 6px;
+	font-size: inherit;
+	height: auto;
+	min-height: 26px;
+	min-width: 0;
+	max-width: 100%;
+	gap: 4px;
+}
+.viewkit .vk-thread-link > span:not(.vk-icon) {
+	max-width: 9em;
+}
+.viewkit .vk-thread-link > .vk-icon svg {
+	width: 16px;
+	height: 16px;
+}
+.viewkit .vk-thread-domains {
+	max-width: 100%;
+	gap: 4px;
+}
+.viewkit .vk-thread-domain {
+	padding: 2px 7px;
+	max-width: 11em;
+	border-radius: 6px;
+	background: var(--vk-alt);
+	color: var(--vk-dim);
+}
+.viewkit
+	.vk-thread
+	:is(.vk-thread-link, button.vk-thread-status, button.vk-thread-stage):is(:hover, :focus-visible) {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+	cursor: pointer;
+}
+.viewkit .vk-thread :is(.vk-thread-links, .vk-thread-meta, .vk-thread-state, .vk-thread-domains):empty {
+	display: none;
+}
+/* 依据每张卡的可用宽度调整状态行，而非整个视口的宽度。 */
+@container vk-card (max-width: 340px) {
+	.viewkit .vk-thread-head {
+		flex-wrap: wrap;
+	}
+	.viewkit .vk-thread-state {
+		flex: 1 1 100%;
+		max-width: 100%;
+	}
+	.viewkit .vk-thread-menu {
+		margin-inline-start: auto;
+	}
+	.viewkit .vk-thread-domain {
+		max-width: 8em;
+	}
+}
+/* 列表以行分隔，宽面板中恢复点和标题并排。 */
+.viewkit .vk-thread-grid[data-layout='list'] {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
+}
+.viewkit .vk-thread-grid[data-layout='list'] .vk-thread {
+	padding-inline: 2px;
+	border: 0;
+	border-bottom: 1px solid var(--vk-line);
+	border-radius: 0;
+}
+.viewkit .vk-thread-grid[data-layout='list'] .vk-thread-links {
+	padding-top: 0;
+	border: 0;
+}
+@container viewkit (min-width: 680px) {
+	.viewkit
+		.vk-thread-grid[data-layout='list']
+		.vk-thread:has(.vk-resume):has(.vk-thread-summary, .vk-thread-progress) {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		column-gap: var(--vk-pad);
+	}
+	.viewkit .vk-thread-grid[data-layout='list'] .vk-resume {
+		grid-area: 2 / 2 / 5 / 3;
+		align-self: start;
+	}
+	.viewkit .vk-thread-grid[data-layout='list'] :is(.vk-thread-head, .vk-thread-meta, .vk-thread-links) {
+		grid-column: 1 / -1;
+	}
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads)[data-compact='true'] {
+	--vk-thread-pad: 10px;
+	--vk-thread-gap: 5px;
+}
+:is(.viewkit.vk-threads, .viewkit .vk-threads)[data-compact='true']
+	:is(.vk-thread-title, .vk-thread-head > .vk-icon) {
+	font-size: 1em;
+}
+@container viewkit (max-width: 620px) {
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header {
+		gap: 5px;
+	}
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-heading {
+		font-size: 1.1em;
+		margin-inline-end: auto;
+	}
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header .vk-count {
+		display: none;
+	}
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-group {
+		display: flex;
+	}
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-group .vk-button {
+		flex: 1 1 auto;
+	}
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-switches .vk-select {
+		flex: 1 1 6em;
+		min-width: 0;
+		padding-inline-start: 6px;
+		font-size: var(--vk-small);
+	}
+}
+@container viewkit (max-width: 470px) {
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header > button.vk-thread-new {
+		padding-inline: 6px;
+	}
+	.viewkit .vk-thread-new > span:not(.vk-icon) {
+		display: none;
+	}
+}
+@container viewkit (max-width: 340px) {
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header > .vk-icon {
+		display: none;
+	}
+}
+
+/* 新建、属性与快速记录面板 */
+.viewkit.vk-thread-editor:has(.vk-thread-panel, .vk-file-list) {
+	width: min(620px, 94vw);
+}
+.viewkit.vk-thread-editor .vk-field textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	resize: vertical;
+	font: inherit;
+	line-height: 1.6;
+	color: var(--text-normal);
+	padding: 9px 11px;
+}
+.viewkit.vk-thread-editor .vk-hint {
+	margin-bottom: 8px;
+}
+.viewkit.vk-thread-editor .vk-editor-footer {
+	justify-content: flex-end;
+	margin-top: 14px;
+}
+.viewkit .vk-thread-panel .vk-field textarea[rows='2'] {
+	min-height: 4.5em;
+}
+.viewkit .vk-thread-panel .vk-editor-footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	background: var(--modal-background, var(--vk-paper));
+}
+.viewkit .vk-thread-panel :is(.vk-thread-options, .vk-domain-add),
+.viewkit.vk-thread-editor :is(.vk-file-tabs, .vk-file-pages) {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	min-width: 0;
+}
+.viewkit .vk-thread-panel .vk-thread-options:empty {
+	display: none;
+}
+.viewkit .vk-thread-panel .vk-thread-options[role='group'] {
+	max-height: min(26dvh, 14em);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.viewkit .vk-thread-choice {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 5px 9px;
+	border: 1px solid var(--vk-line);
+	border-radius: 8px;
+	color: var(--text-normal);
+	cursor: pointer;
+}
+.viewkit .vk-thread-choice > input,
+.viewkit .vk-file-row > input {
+	flex: none;
+	min-height: 0;
+	margin: 0;
+	cursor: pointer;
+	accent-color: var(--interactive-accent);
+}
+.viewkit .vk-thread-choice:has(:checked) {
+	border-color: color-mix(in srgb, var(--interactive-accent) 70%, var(--vk-line));
+	background: color-mix(in srgb, var(--interactive-accent) 9%, transparent);
+}
+.viewkit .vk-thread-choice:has(:focus-visible) {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: -2px;
+}
+.viewkit .vk-domain-add > input {
+	flex: 1 1 8em;
+}
+.viewkit .vk-domain-add > button.vk-button {
+	color: var(--text-accent);
+}
+
+/* 相关文件 */
+.viewkit.vk-thread-editor .vk-file-tabs {
+	margin-bottom: 10px;
+}
+.viewkit.vk-thread-editor .vk-file-tabs .vk-button[aria-pressed='true'] {
+	color: var(--vk-paper);
+	background: var(--text-normal);
+}
+.viewkit.vk-thread-editor .vk-file-list {
+	max-height: min(44dvh, 410px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	margin-top: 8px;
+}
+.viewkit .vk-file-row {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	min-width: 0;
+	padding: 7px 9px;
+	border-radius: 7px;
+}
+.viewkit label.vk-file-row {
+	cursor: pointer;
+}
+.viewkit .vk-file-row:has(:checked) {
+	background-color: color-mix(in srgb, var(--interactive-accent) 8%, transparent);
+}
+@media (hover: hover) {
+	.viewkit .vk-file-row:hover,
+	.viewkit .vk-thread-choice:hover {
+		background-color: var(--background-modifier-hover);
+	}
+}
+.viewkit .vk-file-name {
+	min-width: 0;
+	flex: 1;
+}
+.viewkit .vk-file-name > :is(span, small) {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.viewkit .vk-file-name > small {
+	color: var(--vk-dim);
+	font-size: var(--vk-small);
+}
+.viewkit.vk-thread-editor .vk-file-pages {
+	justify-content: center;
+	color: var(--vk-dim);
+	font-size: var(--vk-small);
+	margin-top: 6px;
+}
+.viewkit.vk-thread-editor :is(.vk-file-tabs, .vk-file-pages, .vk-file-row) button.vk-button {
+	padding-inline: 9px;
+}
+.viewkit.vk-thread-editor .vk-file-row > button {
+	flex: none;
+}
+.viewkit.vk-thread-editor .vk-thread-guide p {
+	margin-block: 0.6em;
+}
+.viewkit.vk-thread-editor .vk-thread-guide pre {
+	background: var(--vk-alt);
+	font: var(--vk-small) / 1.65 var(--font-monospace);
+	border-radius: 8px;
+	padding: 10px 12px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+@container viewkit (max-width: 420px) {
+	.viewkit .vk-thread-panel .vk-pair {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+	.viewkit.vk-thread-editor :is(.vk-file-tabs, .vk-file-pages, .vk-file-row) {
+		gap: 4px;
+	}
+	.viewkit.vk-thread-editor :is(.vk-file-tabs, .vk-file-pages, .vk-file-row) button.vk-button {
+		font-size: var(--vk-small);
+		padding-inline: 6px;
+	}
+}
+@media (pointer: coarse), (hover: none) {
+	:is(.viewkit.vk-threads, .viewkit .vk-threads) .vk-header > button.vk-button {
+		min-width: 40px;
+		min-height: 40px;
+	}
+	.viewkit
+		.vk-thread
+		:is(
+			button.vk-thread-stage,
+			button.vk-thread-status,
+			button.vk-thread-menu,
+			.vk-resume-head button,
+			.vk-thread-link,
+			button.vk-thread-add
+		) {
+		min-height: 40px;
+	}
+	.viewkit
+		.vk-thread
+		:is(button.vk-thread-menu, .vk-resume-head button, .vk-thread-link, button.vk-thread-add) {
+		min-width: 40px;
+	}
+	.viewkit .vk-thread-choice {
+		min-height: 40px;
+	}
+	.viewkit.vk-thread-editor .vk-field textarea {
+		font-size: max(16px, var(--vk-normal));
+	}
+	.viewkit.vk-thread-editor .modal-content {
+		overflow-y: auto;
+		min-height: 0;
+		scroll-padding-bottom: 56px;
+	}
+}
+@media (max-width: 540px) {
+	.viewkit > .vk-util {
+		position: static;
+		justify-content: flex-end;
+	}
+	.viewkit .vk-canvas .vk-header {
+		padding-inline-end: 0;
+	}
+	.viewkit .vk-util + .vk-canvas:not(:has(> .vk-header)) {
+		padding-top: 0;
+	}
+}

@@ -1,5 +1,5 @@
 # vscode
-.vscode 
+.vscode
 
 # Intellij
 *.iml
@@ -7,6 +7,8 @@
 
 # npm
 node_modules
+.npm-cache/
+dist/
 
 # Don't include the compiled main.js file in the repo.
 # They should be uploaded to GitHub releases instead.
@@ -17,6 +19,10 @@ main.js
 
 # obsidian
 data.json
+.obsidian/
+.env
+.env.*
+*.log
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store

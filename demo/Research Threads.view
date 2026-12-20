@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "type": "collection",
+  "preset": "research",
+  "folder": "1 Projects/Demo",
+  "template": "Templates/Research Project.md",
+  "domainChoices": "在线估计,序列分析,统计学习",
+  "columns": 2
+}

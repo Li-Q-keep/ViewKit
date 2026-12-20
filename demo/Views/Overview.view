@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "type": "metrics",
+  "columns": 3,
+  "density": "compact",
+  "tint": false,
+  "items": [
+    {
+      "title": "馆藏条目",
+      "value": 10,
+      "icon": "library",
+      "color": "blue",
+      "link": "Research Library.md"
+    },
+    {
+      "title": "科研项目",
+      "value": 3,
+      "icon": "folder-open",
+      "color": "green",
+      "link": "Projects.base"
+    },
+    {
+      "title": "论文笔记",
+      "value": 3,
+      "icon": "files",
+      "color": "purple",
+      "link": "Citation Key.md"
+    }
+  ]
+}

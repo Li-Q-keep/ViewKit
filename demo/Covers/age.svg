@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Age of information</title>
+  <rect width="800" height="200" fill="#f5e8ed"/>
+  <g stroke="#a85c77" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M70 167H733" stroke-width="3" opacity=".5"/>
+    <path d="M76 164L194 46V142L268 68V146L392 22V119L452 59V147L545 54V159L666 38V122L720 68" stroke-width="6"/>
+    <g stroke="none" fill="#a85c77">
+      <circle cx="194" cy="142" r="9"/>
+      <circle cx="268" cy="146" r="9"/>
+      <circle cx="392" cy="119" r="9"/>
+      <circle cx="452" cy="147" r="9"/>
+      <circle cx="545" cy="159" r="9"/>
+      <circle cx="666" cy="122" r="9"/>
+    </g>
+  </g>
+</svg>

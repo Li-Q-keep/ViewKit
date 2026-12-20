@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Cumulative loss difference</title>
+  <rect width="800" height="200" fill="#e4f0e9"/>
+  <g stroke="#407560" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M76 24v150h653" stroke-width="3" opacity=".5"/>
+    <path d="M76 125h653M76 78h653M76 31h653" stroke-width="2" opacity=".2" stroke-dasharray="3 12"/>
+    <path d="M76 171L194 87 308 118 446 48 548 81 723 22V174H76Z" fill="#81b496" fill-opacity=".16" stroke="none"/>
+    <path d="M76 171L194 87 308 118 446 48 548 81 723 22" stroke-width="8"/>
+    <g stroke="none" fill="#407560">
+      <circle cx="723" cy="22" r="10"/>
+    </g>
+  </g>
+</svg>

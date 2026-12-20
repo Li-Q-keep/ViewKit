@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "type": "timeline",
+  "heading": "Papers",
+  "icon": "scroll-text",
+  "density": "compact",
+  "items": [
+    {
+      "title": "Universal Coding and Prediction",
+      "date": "1984",
+      "description": "J. Rissanen · 通用编码与估计",
+      "link": "Library/Universal Prediction.md",
+      "color": "#956248"
+    },
+    {
+      "title": "Context-Tree Weighting",
+      "date": "1995",
+      "description": "Willems, Shtarkov & Tjalkens · 上下文树加权",
+      "link": "Library/Context Tree Weighting.md",
+      "color": "#77679d"
+    },
+    {
+      "title": "Minimax Rényi Redundancy",
+      "date": "2018",
+      "description": "Yagli, Altuğ & Verdú · 极小极大冗余",
+      "link": "Library/Minimax Renyi Redundancy.md",
+      "color": "#55789e"
+    }
+  ]
+}

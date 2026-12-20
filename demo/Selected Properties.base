@@ -1,0 +1,19 @@
+filters:
+  and:
+    - file.inFolder("Library")
+    - file.ext == "md"
+views:
+  - type: viewkit-collection
+    name: Selected properties
+    layout: list
+    preset: index
+    tabs: true
+    pageSize: 6
+    showCover: false
+    density: compact
+    order:
+      - file.name
+      - slides
+      - status
+      - title
+      - year

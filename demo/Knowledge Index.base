@@ -1,0 +1,28 @@
+filters:
+  and:
+    - file.inFolder("Concepts")
+    - file.ext == "md"
+views:
+  - type: viewkit-collection
+    name: Concepts
+    heading: Knowledge Index
+    layout: list
+    density: compact
+    pageSize: 6
+    showCover: false
+    showControls: true
+    tint: false
+    titleField: note.title
+    descriptionField: note.topic
+    statusField: note.kind
+    categoryField: note.kind
+    linkField: file.path
+    tabs: true
+    searchFields: note.title,note.kind,note.topic,file.name
+    sort:
+      - property: note.date
+        direction: DESC
+    order:
+      - note.title
+      - note.kind
+      - note.topic

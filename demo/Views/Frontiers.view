@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "type": "framework",
+  "heading": "Research Frontiers",
+  "icon": "git-branch",
+  "density": "compact",
+  "tint": false,
+  "items": [
+    {
+      "title": "Universal Source Coding",
+      "description": "未知模型、码长与有限样本冗余",
+      "children": [
+        {
+          "title": "不知道硬币的偏置时，怎样编码？",
+          "link": "Library/Universal Coding.md"
+        },
+        {
+          "title": "Minimax Rényi Redundancy",
+          "description": "长码字的代价如何影响冗余？",
+          "link": "Library/Minimax Renyi Redundancy.md"
+        }
+      ]
+    },
+    {
+      "title": "Distributed Source Coding",
+      "description": "多终端编码与相关信源",
+      "children": [
+        {
+          "title": "相关性可以省下多少比特？",
+          "link": "Concepts/Entropy and Mutual Information.md"
+        },
+        {
+          "title": "Slepian–Wolf 编码",
+          "description": "MIT 6.441 讲义第 7 章",
+          "link": "https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/lecture-notes/"
+        }
+      ]
+    },
+    {
+      "title": "Information Theory & Statistics",
+      "description": "似然比、散度与假设检验",
+      "children": [
+        {
+          "title": "两种模型下的误报率与功效",
+          "link": "Library/Hypothesis Testing.md"
+        },
+        {
+          "title": "错误分布带来的额外代价",
+          "link": "Concepts/KL Divergence.md"
+        }
+      ]
+    },
+    {
+      "title": "Information Theory & Online Learning",
+      "description": "预测损失与编码冗余的联系",
+      "children": [
+        {
+          "title": "将逐步预测写成序列码长",
+          "link": "Library/Online Learning.md"
+        },
+        {
+          "title": "上下文树实验",
+          "link": "Library/Context Tree Lab.md"
+        }
+      ]
+    }
+  ]
+}

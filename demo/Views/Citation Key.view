@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "type": "framework",
+  "heading": "Literature Index",
+  "icon": "book-marked",
+  "description": "展开引文键，查看论文笔记、相关主题和出处。",
+  "tint": true,
+  "items": [
+    {
+      "title": "Rissanen1984Universal",
+      "description": "Universal coding, information, prediction, and estimation",
+      "icon": "binary",
+      "color": "#956248",
+      "children": [
+        {
+          "title": "论文笔记",
+          "description": "J. Rissanen · IEEE Transactions on Information Theory",
+          "link": "Library/Universal Prediction.md"
+        },
+        {
+          "title": "相关主题",
+          "children": [
+            {
+              "title": "Source Coding",
+              "link": "Concepts/Source Coding.md"
+            },
+            {
+              "title": "Online Learning",
+              "link": "Library/Online Learning.md"
+            }
+          ]
+        },
+        {
+          "title": "原文 · DOI",
+          "link": "https://doi.org/10.1109/TIT.1984.1056936"
+        }
+      ]
+    },
+    {
+      "title": "Willems1995CTW",
+      "description": "The context-tree weighting method: basic properties",
+      "icon": "git-fork",
+      "color": "#77679d",
+      "children": [
+        {
+          "title": "论文笔记",
+          "description": "Willems, Shtarkov & Tjalkens · 41(3), 653–664",
+          "link": "Library/Context Tree Weighting.md"
+        },
+        {
+          "title": "复现实验",
+          "description": "比较不同长度的历史窗口",
+          "link": "Library/Context Tree Lab.md"
+        },
+        {
+          "title": "原文 · DOI",
+          "link": "https://doi.org/10.1109/18.382012"
+        }
+      ]
+    },
+    {
+      "title": "Yagli2018Renyi",
+      "description": "Minimax Rényi Redundancy",
+      "icon": "sigma",
+      "color": "#55789e",
+      "children": [
+        {
+          "title": "论文笔记",
+          "description": "Yagli, Altuğ & Verdú · 64(5), 3715–3733",
+          "link": "Library/Minimax Renyi Redundancy.md"
+        },
+        {
+          "title": "相关主题",
+          "children": [
+            {
+              "title": "通用信源编码",
+              "link": "Library/Universal Coding.md"
+            },
+            {
+              "title": "Rényi-Portfolio",
+              "link": "Library/Renyi Portfolio.md"
+            }
+          ]
+        },
+        {
+          "title": "预印本 · arXiv",
+          "link": "https://arxiv.org/abs/1701.01103"
+        },
+        {
+          "title": "原文 · DOI",
+          "link": "https://doi.org/10.1109/TIT.2018.2803070"
+        }
+      ]
+    }
+  ]
+}

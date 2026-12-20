@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "type": "navigation",
+  "heading": "Knowledge Library",
+  "icon": "library",
+  "columns": 2,
+  "tint": true,
+  "items": [
+    {
+      "title": "通用信源编码",
+      "description": "Information Theory",
+      "icon": "book-open",
+      "color": "#527eac",
+      "link": "Library/Universal Coding.md",
+      "actions": [
+        {
+          "label": "基础概念",
+          "link": "Concepts/Source Coding.md"
+        },
+        {
+          "label": "论文",
+          "link": "Library/Minimax Renyi Redundancy.md"
+        }
+      ]
+    },
+    {
+      "title": "信息论与在线学习",
+      "description": "Interdisciplinary",
+      "icon": "network",
+      "color": "#39856d",
+      "link": "Library/Online Learning.md",
+      "actions": [
+        {
+          "label": "算法",
+          "link": "Library/Context Tree Weighting.md"
+        },
+        {
+          "label": "实验",
+          "link": "Library/Context Tree Lab.md"
+        }
+      ]
+    },
+    {
+      "title": "统计假设检验",
+      "description": "Statistics",
+      "icon": "chart-column",
+      "color": "#8973ac",
+      "link": "Library/Hypothesis Testing.md",
+      "actions": [
+        {
+          "label": "KL 散度",
+          "link": "Concepts/KL Divergence.md"
+        },
+        {
+          "label": "错误概率",
+          "link": "Concepts/Fano Inequality.md"
+        }
+      ]
+    },
+    {
+      "title": "文献与引文",
+      "description": "Research Methods",
+      "icon": "quote",
+      "color": "#a07e45",
+      "link": "Citation Key.md",
+      "actions": [
+        {
+          "label": "领域地图",
+          "link": "Information Theory.md"
+        },
+        {
+          "label": "资料库",
+          "link": "Research Library.md"
+        }
+      ]
+    }
+  ]
+}

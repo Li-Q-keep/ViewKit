@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <title>Two overlapping likelihoods</title>
+  <rect width="800" height="200" fill="#efebf6"/>
+  <g stroke="#8d7baa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M65 178h670" stroke-width="2" opacity=".6"/>
+    <path d="M69 178C210 178 195 15 276 15S341 178 465 178" fill="#9788bd" fill-opacity=".19"/>
+    <path d="M327 178C459 178 446 15 523 15S590 178 731 178" stroke="#5e8598" fill="#7993ac" fill-opacity=".17"/>
+    <path d="M399 26v150" stroke="#756292" opacity=".55" stroke-width="2.5" stroke-dasharray="5 8"/>
+  </g>
+</svg>

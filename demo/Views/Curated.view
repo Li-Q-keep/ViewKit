@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "type": "links",
+  "heading": "Curated Knowledge",
+  "icon": "bookmark",
+  "columns": 1,
+  "density": "compact",
+  "tint": false,
+  "items": [
+    {
+      "title": "Information Theory — Technical Notes",
+      "description": "MIT 6.441 · 课程讲义",
+      "icon": "notebook-text",
+      "color": "blue",
+      "link": "https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/lecture-notes/"
+    },
+    {
+      "title": "Information Theory — Overview",
+      "description": "Stanford CS109 · 课堂笔记",
+      "icon": "presentation",
+      "color": "green",
+      "link": "Library/Entropy Slides.md"
+    },
+    {
+      "title": "Literature Collection",
+      "description": "按引文键查找论文",
+      "icon": "library",
+      "color": "purple",
+      "link": "Citation Key.md"
+    }
+  ]
+}
