@@ -44,6 +44,7 @@
 | Dataview 类型或行数不对 | [dataview.ts](../src/dataview.ts)、[dynamic.ts](../src/dynamic.ts) | 分开检查原始返回、映射、筛选、分页。LIST 的 key/value 与 TABLE 的 headers/values 不同 |
 | 封面或跳转失效 | [ui.ts](../src/ui.ts) | 检查 sourcePath、库内文件扩展名、URL 协议白名单 |
 | 热力图错位 | [heatmap.ts](../src/heatmap.ts) | 检查 ISO 日期、周一列起点、UTC 日差和同日累计 |
+| 图文行、并排比较或缩略图异常 | [flow.ts](../src/flow.ts)、[item-editor.ts](../src/item-editor.ts)、[回归测试](../tests/flow.test.mjs) | 一项一行，compare 只允许一个同级块。分隔符位于行间。由容器宽度切换双列，缩略图复用本地封面解析 |
 | 静态条目或预览失效 | [components.ts](../src/components.ts)、[item-editor.ts](../src/item-editor.ts) | 框架使用原生 details / summary，嵌套表单按需生成 |
 | 新增参数或模板 | [view-config.ts](../src/view-config.ts)、[templates.ts](../src/templates.ts)、[editor.ts](../src/editor.ts)、[data-editor.ts](../src/data-editor.ts) | 同步类型、校验白名单、默认值、可视化控件、示例与测试 |
 | 主题或窄屏异常 | [styles.css](../styles.css) | 从 .viewkit 容器及主题变量检查，避免影响普通 Markdown |
@@ -103,7 +104,8 @@ npm.cmd run test:desktop
 | 1.2.2 统一列表样式 | 累计 77 项，新增两种模式相同字段的 DOM 对比、装饰图标与搜索隔离、名称链接及图标优先级 | 在同一主题与密度下对照实际字体、字号、字重、行高、文字色、图标色、底色与列宽，检查五列视图和 340 像素窄窗 |
 | 1.2.3 多列与触控 | 累计 80 项，新增九列排序与显隐、卡片附加值、空值和动作去重 | 九列表头、紧凑卡片、触摸滑动与参数编辑器，覆盖明暗两种主题 |
 | 1.3.0 科研线程 | 新增项目来源、属性映射、正文保护、只读 DQL、移动端兼容、多值分类与备用封面回归 | 在临时库检查三种入口，实际创建 README、修改状态、写随记并核对关联文件双链 |
+| 1.4.0 图文流程与科研分支 | 累计 99 项，收件箱隔离、同目录新建、自由阶段、恢复点与随记、图文配置校验、选择附件和文件往返 | 临时库创建 README、同级分支与 Inbox 笔记，检查两种图文样式、触摸交互和窄屏堆叠 |
 
-每阶段都执行了类型检查和生产构建。在 Windows 桌面 Obsidian 1.14.4 测试有、无 Dataview 两种情况，额外在 1.13.7 验证无 Dataview 的情况。两种应用版本均覆盖默认浅色 / 深色主题、Reading View 和 Live Preview。未在 1.10.0、移动客户端或第三方主题逐一实测。桌面测试验证资源加载和跳转目标，不自动打开任何外部 PDF。
+每阶段都执行了类型检查和生产构建。1.4.0 在 Windows 桌面 Obsidian 1.14.4 上验证未安装 Dataview 时的降级行为，在 1.15.1 上验证 Dataview 0.5.68。移动端采用 1.15.1 的触控仿真。两种应用版本均覆盖默认浅色 / 深色主题、Reading View 和 Live Preview。未在 1.10.0、移动客户端或第三方主题逐一实测。桌面测试验证资源加载和跳转目标，不自动打开任何外部 PDF。
 
 [内联编辑器](screenshots/light-inline-editor.png) · [工作台截图](screenshots/light-workspace-preview.png) · [资料库截图](screenshots/dark-library-preview.png) · [领域地图](screenshots/light-map-preview.png) · [引文层级](screenshots/dark-citation-source.png) · [编辑器](screenshots/dark-editor.png) · [DQL 示例](screenshots/light-dataview-preview.png) · [窄窗](screenshots/dark-narrow.png)

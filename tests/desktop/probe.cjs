@@ -49,13 +49,82 @@ module.exports = class ViewKitProbe extends Plugin {
 		};
 	}
 
+	async checkFlow(narrow = false) {
+		const root = this.leaf.view.containerEl;
+		const flow = await until(() => shown(root, '.vk-flow[data-variant="flow"]'), 'Flow should render');
+		const list = await until(() => shown(root, '.vk-flow[data-variant="list"]'), 'List should render');
+		const pair = flow.querySelectorAll('.vk-flow-row')[1].children;
+		const left = pair[0].getBoundingClientRect(),
+			right = pair[1].getBoundingClientRect();
+		if (
+			flow.querySelectorAll('.vk-flow-separator svg').length !== 2 ||
+			list.querySelector('.vk-flow-separator svg')
+		)
+			throw new Error('Wrong separators');
+		if (narrow ? right.top < left.bottom : right.left < left.right)
+			throw new Error('Comparison layout failed');
+		for (const panel of [flow, list])
+			if (panel.scrollWidth > panel.clientWidth + 2) throw new Error('Flow overflows');
+		for (const img of list.querySelectorAll('img')) {
+			img.scrollIntoView({ block: 'nearest' });
+			await until(() => img.naturalWidth > 0, 'Image did not load');
+			if (
+				img.getBoundingClientRect().right >
+				img.closest('.vk-flow-block').querySelector('.vk-flow-copy').getBoundingClientRect().left
+			)
+				throw new Error('Image must stay to the left');
+		}
+		if (list.querySelectorAll('img').length !== 2) throw new Error('Missing local thumbnail');
+		flow.closest('.vk-canvas').scrollIntoView({ block: 'start', behavior: 'instant' });
+		await delay(250);
+	}
+
+	async openFlowEditor() {
+		const flow = shown(this.leaf.view.containerEl, '.vk-flow');
+		flow.closest('.vk-embed').querySelector('[aria-label="编辑组件"]').click();
+		const editor = await until(() => shown(document, '.vk-editor'), 'No flow editor');
+		const style = editor.querySelector('[aria-label="图文样式"]');
+		for (const variant of ['list', 'flow']) {
+			style.value = variant;
+			style.dispatchEvent(new Event('change'));
+			await until(
+				() =>
+					editor.querySelector(
+						'.vk-preview .vk-flow[data-variant="' +
+							variant +
+							'"] .vk-flow-row:nth-child(3) .vk-flow-block:nth-child(2)',
+					),
+				'Lost comparison',
+			);
+		}
+		const blocks = editor.querySelectorAll('.vk-preview .vk-flow-row')[1].children;
+		const left = blocks[0].getBoundingClientRect(),
+			right = blocks[1].getBoundingClientRect();
+		if (innerWidth > 1000 && right.left < left.right)
+			throw new Error('Editor comparison stacked too early');
+		await delay(300);
+	}
+
 	async checkThreads() {
 		const root = shown(this.leaf.view.containerEl, '.vk-threads');
 		await until(
 			() =>
-				root.querySelectorAll('.vk-thread').length === 3 && root.textContent.includes('核对第 6 步'),
+				root.querySelectorAll('.vk-thread').length === 5 && root.textContent.includes('核对第 6 步'),
 			'Research journal did not load: ' + root.textContent.slice(0, 350),
 		);
+		if (root.querySelectorAll('.vk-thread-status svg').length !== 5)
+			throw new Error('Missing status icons');
+		const folders = root.querySelector('select[aria-label="项目目录"]');
+		for (const [path, count] of [
+			['Inbox', 1],
+			['1 Projects/Demo/窗口更新规则', 2],
+			['', 5],
+		]) {
+			folders.value = path;
+			folders.dispatchEvent(new Event('change'));
+			if (root.querySelectorAll('.vk-thread').length !== count)
+				throw new Error('Wrong folder filter ' + path);
+		}
 		const layout = root.querySelector('[aria-label="List"]');
 		layout.click();
 		if (!root.querySelector('.vk-thread-grid[data-layout="list"]'))
@@ -85,6 +154,7 @@ module.exports = class ViewKitProbe extends Plugin {
 			);
 		root.querySelector('.vk-thread-new').click();
 		const name = dialog().querySelector('input');
+		dialog().querySelector('input[name="project-resume"]').value = 'Run baseline';
 		name.value = 'Probe project';
 		name.dispatchEvent(new Event('input'));
 		await save();
@@ -93,10 +163,14 @@ module.exports = class ViewKitProbe extends Plugin {
 		current().querySelector('.vk-thread-status').click();
 		dialog().querySelector('input[value="waiting"]').click();
 		await save();
+		current().querySelector('.vk-thread-stage').click();
+		dialog().querySelector('input[name="project-stage"]').value = '需要核实第 4 组样本';
+		await save();
 		current().querySelector('[aria-label="新增随记"]').click();
 		await until(dialog, 'No journal dialog');
 		dialog().querySelector('textarea').value = 'Baseline checked';
 		await save();
+		if (!current().textContent.includes('Run baseline')) throw new Error('Memo displaced resume point');
 		current().querySelector('.vk-thread-files').click();
 		await until(dialog, 'No files dialog');
 		dialog().querySelector('[aria-label="关联其他文件"]').click();
@@ -106,12 +180,65 @@ module.exports = class ViewKitProbe extends Plugin {
 		dialog().querySelector('input[aria-label="Citation Key.md"]').click();
 		await save();
 		const text = await vault.read(file);
-		for (const fragment of ['status: waiting', 'Baseline checked', '[[Citation Key]]', '# Probe project'])
+		for (const fragment of [
+			'status: waiting',
+			'需要核实第 4 组样本',
+			'Run baseline',
+			'Baseline checked',
+			'[[Citation Key]]',
+			'# Probe project',
+		])
 			if (!text.includes(fragment)) throw new Error('Missing ' + fragment + ' in ' + text);
 	}
 
+	async addBranches() {
+		const { vault } = this.app;
+		if (!vault.getName().startsWith('ViewKitTest-')) throw new Error('Unexpected vault');
+		const root = this.leaf.view.containerEl;
+		const project = shown(root, '.vk-thread').closest('.vk-thread');
+		if (!project.querySelector('.vk-thread-title').textContent.includes('Probe project'))
+			throw new Error('Test project must be first');
+		project.querySelector('.vk-thread-menu').click();
+		const action = await until(
+			() =>
+				[...document.querySelectorAll('.menu-item')].find((item) =>
+					item.textContent.includes('同目录新建线程'),
+				),
+			'Menu action missing',
+		);
+		action.click();
+		for (const [name, mode, path] of [
+			['Branch probe', 'note', '1 Projects/Demo/Probe project/Branch probe.md'],
+			['Inbox probe', 'inbox', 'Inbox/Inbox probe.md'],
+		]) {
+			if (mode === 'inbox') shown(root, '.vk-thread-new').click();
+			const form = await until(() => shown(document, '.vk-thread-editor'), 'Missing thread form');
+			const choice = form.querySelector('select');
+			if (mode === 'inbox') {
+				choice.value = mode;
+				choice.dispatchEvent(new Event('change'));
+			}
+			if (choice.value !== mode) throw new Error('Incorrect thread mode');
+			const title = form.querySelector('input');
+			title.value = name;
+			title.dispatchEvent(new Event('input'));
+			form.querySelector('[value="secondary"]').click();
+			form.querySelector('.vk-save').click();
+			const file = await until(() => vault.getFileByPath(path), 'Missing ' + path);
+			if (!(await vault.read(file)).includes('status: secondary'))
+				throw new Error('Wrong status in ' + path);
+			await until(() => !form.isConnected, 'Dialog did not close');
+			if (!root.textContent.includes(name)) throw new Error('Missing new thread in list');
+		}
+	}
+
 	async clip(selector) {
-		const el = shown(selector === '.vk-editor' ? document : this.leaf.view.containerEl, selector);
+		const el = shown(
+			selector === '.vk-editor' || selector === '.vk-thread-editor'
+				? document
+				: this.leaf.view.containerEl,
+			selector,
+		);
 		if (!el) throw new Error('Cannot capture ' + selector);
 		el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 		await delay(200);

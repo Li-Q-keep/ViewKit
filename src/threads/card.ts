@@ -10,7 +10,7 @@ import {
 	threadProjectDialog,
 	threadResolve,
 } from './editing';
-import { threadFields, type ThreadLink, type ThreadRow } from './model';
+import { threadFields, threadOptionIcons, inThreadInbox, type ThreadLink, type ThreadRow } from './model';
 
 /** 兼容旧配置的绝对路径。只在桌面端提供手动复制，避免把笔记中的内容交给系统执行。 */
 function workspacePath(raw: string) {
@@ -93,6 +93,8 @@ function cardActions(view: ThreadCollection, row: ThreadRow) {
 			['记录里程碑', 'flag', () => note('milestone')],
 			['项目文件', 'folder-open', files],
 		];
+		if (options.thread.projectSource !== 'readme' || inThreadInbox(options.thread, row.folder))
+			items.push(['同目录新建线程', 'git-branch-plus', () => view.createThread(row.folder)]);
 		for (const [name, glyph, run] of items)
 			actions.addItem((i) => i.setTitle(name).setIcon(glyph).onClick(run));
 		view.showMenu(actions, trigger);
@@ -111,18 +113,33 @@ function renderHeader(view: ThreadCollection, card: HTMLElement, row: ThreadRow,
 	const copy = el(head, 'div', 'vk-thread-copy');
 	linkText(app, copy, row.title, row.link, row.sourcePath, 'vk-thread-title').title = row.title;
 
+	if (
+		row.folder &&
+		t.source !== 'query' &&
+		row.title !== row.folder.split('/').pop() &&
+		(row.folder !== t.folder || inThreadInbox(t, row.folder))
+	) {
+		const location = el(copy, 'div', 'vk-thread-location', row.folder.split('/').pop());
+		location.title = row.folder;
+	}
 	const line = el(head, 'div', 'vk-thread-state');
 	for (const key of ['status', 'stage'] as const) {
 		const choices = key === 'status' ? t.statuses : t.stages;
 		const selected = choices.find((item) => item.id === row[key]);
 		const label = selected?.label || row[key];
-		if (!label) continue;
 		const editable = row.logTarget && threadCanEdit(t.fields, key, row.props);
-		const chip = el(line, editable ? 'button' : 'span', 'vk-thread-' + key, label);
-		chip.setCssProps({
-			['--vk-' + key + '-color']: accent(key === 'status' ? (selected?.color ?? '') : color),
-		});
-		chip.title = threadFields[key] + ' · ' + label;
+		if (!label && !editable) continue;
+		const chip = el(key === 'stage' ? card : line, editable ? 'button' : 'span', 'vk-thread-' + key);
+		const fallback = key === 'stage' ? '填写阶段 · 为什么停在这里' : '设置状态';
+		icon(
+			chip,
+			key === 'stage' ? 'waypoints' : threadOptionIcons.get(row.status) || 'circle',
+			key === 'stage' ? color : selected?.color,
+		);
+		el(chip, 'span', '', label || fallback);
+		if (!label) chip.classList.add('vk-unset');
+		if (key === 'status') chip.setCssProps({ '--vk-status-color': accent(selected?.color ?? '') });
+		chip.title = threadFields[key] + ' · ' + (label || fallback);
 		if (editable) {
 			chip.setAttribute('type', 'button');
 			chip.setAttribute('aria-label', '更改' + chip.title);
@@ -141,16 +158,19 @@ function renderProgress(view: ThreadCollection, card: HTMLElement, row: ThreadRo
 	const compact = options.density === 'compact';
 	if (!compact && row.description) caption(card, 'vk-thread-summary', row.description);
 	if (!compact && row.progress) caption(card, 'vk-thread-progress', row.progress);
-	if (row.resume || row.logTarget || row.journalError) {
+	if (row.resume || row.journal?.memo || row.logTarget || row.journalError) {
 		const box = el(card, 'div', 'vk-resume');
 		const bar = el(box, 'div', 'vk-resume-head');
 		icon(bar, 'bookmark', 'green');
-		el(bar, 'span', '', row.journal?.memo && !row.journal.resume ? '最新随记' : 'Resume point');
+		el(bar, 'span', '', '恢复点 · 下一步');
 		if (row.logTarget) button(bar, '记录恢复点', () => actions.note('resume'), 'pencil');
-		if (row.journal?.memo && row.journal.resume && !compact)
-			caption(box, 'vk-resume-memo', row.journal.memo);
+		if (row.journal?.memo && !compact) caption(box, 'vk-resume-memo', '随记 · ' + row.journal.memo);
 		if (row.journalError) caption(box, 'vk-resume-memo', '正文未能读取，请刷新组件。');
-		const content = caption(box, 'vk-resume-text', row.resume || '记录下次从哪里继续…');
+		const content = caption(
+			box,
+			'vk-resume-text',
+			row.resume || (row.logTarget ? '点铅笔写下一个具体动作…' : '尚未填写'),
+		);
 		const dest = /^(?:https?:\/\/\S+|\[\[[^\]\n]+\]\])$/i.test(row.resume) && target(row.resume);
 		if (dest && (dest.external || threadResolve(app, row, row.resume))) {
 			content.replaceChildren();

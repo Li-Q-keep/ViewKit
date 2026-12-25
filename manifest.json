@@ -1,7 +1,7 @@
 {
 	"id": "viewkit",
 	"name": "ViewKit",
-	"version": "1.3.0",
+	"version": "1.4.0",
 	"minAppVersion": "1.10.0",
 	"description": "Build searchable Bases collections, research threads and Markdown navigation panels with colorful Lucide icons.",
 	"author": "Li-Q-keep",

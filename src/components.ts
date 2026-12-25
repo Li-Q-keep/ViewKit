@@ -3,6 +3,7 @@ import { collectionOptions, fields } from './config';
 import { record } from './records';
 import { actions, applyLayout, el, heading, icon, linkText } from './ui';
 import type { ViewItem, ViewSpec } from './view-config';
+import { renderFlow } from './flow';
 import { metricResult } from './metrics';
 
 const staticOptions = collectionOptions(Object.fromEntries(fields.map((key) => [key + 'Field', key])));
@@ -12,6 +13,7 @@ const symbols = {
 	framework: 'network',
 	metrics: 'chart-no-axes-column',
 	timeline: 'history',
+	flow: 'workflow',
 };
 
 export function renderStatic(app: App, root: HTMLElement, spec: ViewSpec, path: string) {
@@ -25,6 +27,8 @@ export function renderStatic(app: App, root: HTMLElement, spec: ViewSpec, path: 
 	if (spec.description) el(root, 'div', 'vk-subtitle', spec.description);
 	const panel = el(root, 'div', (grid ? 'vk-grid ' : '') + 'vk-' + kind);
 	if (!spec.items.length) el(panel, 'div', 'vk-empty', '暂无内容');
+
+	if (kind === 'flow') return renderFlow(app, panel, spec, path);
 
 	function draw(item: ViewItem, parent: HTMLElement) {
 		const row = record(

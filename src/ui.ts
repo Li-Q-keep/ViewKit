@@ -91,6 +91,8 @@ export function linkText(
 	}
 	return a;
 }
+export const imageExtension = /^(png|jpe?g|gif|webp|bmp|avif|svg)$/i;
+
 /** 网络封面仅供显式开启的 Bases 视图使用。先检查地址再交给浏览器按需加载。 */
 function coverSource(app: App, raw: string | undefined, path: string, remote: boolean) {
 	if (!raw) return;
@@ -105,10 +107,16 @@ function coverSource(app: App, raw: string | undefined, path: string, remote: bo
 		return dest.url;
 	}
 	const file = app.metadataCache.getFirstLinkpathDest(dest.url, path);
-	if (!file || !/^(png|jpe?g|gif|webp|bmp|avif|svg)$/i.test(file.extension)) return;
+	if (!file || !imageExtension.test(file.extension)) return;
 	return app.vault.getResourcePath(file);
 }
-export function cover(app: App, parent: HTMLElement, row: Row, remote = false, hideTitle = false) {
+export function cover(
+	app: App,
+	parent: HTMLElement,
+	row: Pick<Row, 'title' | 'cover' | 'fallbackCover' | 'sourcePath'>,
+	remote = false,
+	hideTitle = false,
+) {
 	const frame = el(parent, 'div', 'vk-cover-frame');
 	const placeholder = () => {
 		frame.replaceChildren();

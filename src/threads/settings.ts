@@ -30,18 +30,20 @@ export const threadDefaults = {
 	projectType: 'project',
 	initialStatus: 'all',
 	statuses:
-		'active=Active:green,waiting=Waiting:orange,incubating=Incubating:purple,paused=Paused:blue,archived=Archived:cyan,secondary=Secondary:blue',
+		'active=Active:green,secondary=Secondary:blue,waiting=Waiting:orange,incubating=Incubating:purple,paused=Paused:blue,archived=Archived:cyan',
 	stages: 'idea=Idea,learning=Learning,modeling=Modeling,exploring=Exploring,validating=Validating,writing=Writing,revision=Revision',
-	statusTabs: 'active,waiting,incubating,paused,archived',
+	statusTabs: 'active,secondary,waiting,incubating,paused,archived',
 };
 export const threadHints = {
 	...threadDefaults,
+	inboxFolder: 'Inbox',
 	logHeading: '研究记录',
 	domainChoices: '信息论,在线学习',
 	template: 'Templates/Research Project.md',
 };
 export const threadSettings = {
 	folder: '项目目录',
+	inboxFolder: '收件箱目录（可选）',
 	projectType: 'type 属性值',
 	template: '新建笔记模板路径',
 	logHeading: '快速记录的二级标题',
@@ -49,7 +51,7 @@ export const threadSettings = {
 	initialStatus: '默认状态（all 显示全部）',
 	statusTabs: '状态标签（按顺序，逗号分隔）',
 	statuses: '状态（标识=名称:颜色）',
-	stages: '阶段（标识=名称）',
+	stages: '阶段建议（标识=名称，可自由输入）',
 };
 export type ThreadSetting = keyof typeof threadSettings;
 
@@ -127,6 +129,18 @@ export function threadBaseControls(): BasesAllOptions[] {
 	];
 }
 
+/** 同一状态在筛选、编辑和卡片里使用相同图标。自定义状态使用圆点。 */
+export const threadOptionIcons = new Map(
+	Object.entries({
+		active: 'play',
+		secondary: 'layers',
+		waiting: 'hourglass',
+		incubating: 'sprout',
+		paused: 'pause',
+		archived: 'archive',
+	}),
+);
+
 export interface ThreadChoice {
 	id: string;
 	label: string;
@@ -153,8 +167,8 @@ export interface ThreadConfig extends Preferences {
 	stages: ThreadChoice[];
 	domainOptions: string[];
 	tabs: string[];
-	explicitTabs: boolean;
 	folder: string;
+	inboxFolder: string;
 	template: string;
 	type: string;
 	logHeading: string;
@@ -185,6 +199,8 @@ export function threadOptions(
 		throw new Error('请填写单行二级标题，不能包含 ## 或与里程碑、相关文件重名。');
 	const dir = text(spec.folder) || threadDefaults.folder;
 	const folder = dir === '/' ? dir : dir.replace(/\/+$/, '');
+	const inboxFolder = text(spec.inboxFolder).replace(/\/+$/, '');
+	if (text(spec.inboxFolder) && !threadVaultPath(inboxFolder)) throw new Error('请填写库内收件箱目录。');
 	const template = text(spec.template);
 	if (folder !== '/' && !threadVaultPath(folder)) throw new Error('请填写库内项目目录。');
 	if (template && (!threadVaultPath(template) || !/\.md$/i.test(template)))
@@ -200,7 +216,7 @@ export function threadOptions(
 	}
 	const statuses = threadChoices(spec.statuses ?? threadDefaults.statuses);
 	const stages = threadChoices(spec.stages ?? threadDefaults.stages);
-	if (!statuses.length || !stages.length) throw new Error('至少保留一个状态和阶段。');
+	if (!statuses.length) throw new Error('至少保留一个状态。');
 	// 未配置时显示默认标签，手动全部取消时则保留空字符串的语义。
 	const explicitTabs = spec.statusTabs !== undefined;
 	const ids =
@@ -221,6 +237,7 @@ export function threadOptions(
 			'status',
 			'category',
 			'file.name',
+			'file.folder',
 		];
 	}
 	if (options.layout === 'gallery') options.layout = 'cards';
@@ -235,8 +252,8 @@ export function threadOptions(
 			tabs,
 			source,
 			preview,
-			explicitTabs,
 			folder,
+			inboxFolder,
 			template,
 			type: text(spec.projectType) || threadDefaults.projectType,
 			logHeading,

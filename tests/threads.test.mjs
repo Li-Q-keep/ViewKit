@@ -304,3 +304,123 @@ test('card-only mapped fields leave List in native order, prefer filename and fa
 	}
 	view.unload();
 });
+
+test('Inbox is opt-in, deduplicates nested sources and never collects untyped siblings', async (t) => {
+	const { app } = await setup(t);
+	const files = folder(app, [
+		['Projects/Model/README.md', { type: 'project' }],
+		['Projects/Model/Experiment.md', { type: 'project' }],
+		['Inbox/Loose.md', { type: 'project' }],
+		['Inbox/Unrelated.md', {}],
+		['Inbox/README.md', {}],
+	]);
+	const model = new vk.TFolder('Projects/Model', files.slice(0, 2));
+	const projects = new vk.TFolder('Projects', [model]);
+	const inbox = new vk.TFolder('Inbox', files.slice(2));
+	app.vault.getFolderByPath = (p) => [projects, model, inbox].find((d) => d.path === p);
+	const withInbox = config({ folder: 'Projects', inboxFolder: 'Inbox/' });
+	assert.equal(vk.threadFolderRows(app, config({ folder: 'Projects', inboxFolder: 'Missing' })).length, 2);
+	const rows = vk.threadFolderRows(app, withInbox);
+	assert.deepEqual(
+		rows.map((r) => r.title),
+		['Model', 'Experiment', 'Loose'],
+	);
+	assert.equal(vk.threadFolderRows(app, config({ folder: 'Projects' })).length, 2);
+	assert.equal(
+		vk.threadFolderRows(
+			app,
+			config({ folder: 'Projects', inboxFolder: 'Inbox', projectSource: 'readme' }),
+		).length,
+		2,
+	);
+	assert.equal(vk.threadFolderRows(app, config({ folder: 'Projects', inboxFolder: model.path })).length, 2);
+	assert.equal(vk.threadFileIndex(app, rows[0], withInbox.thread).size, 1);
+	for (const row of rows.slice(1)) assert.equal(vk.threadFileIndex(app, row, withInbox.thread).size, 0);
+	assert.equal(vk.inThreadInbox(withInbox.thread, 'Inbox-old/Other.md'), false);
+	for (const inboxFolder of ['../Outside', '/', 'C:/test', '.obsidian', true])
+		assert.throws(() => config({ inboxFolder }));
+});
+
+test('free stage, folder selector and status icons preserve old values and editable aliases', async (t) => {
+	const env = await setup(t);
+	const { app, host } = env;
+	folder(app, [
+		[
+			'Lab/A.md',
+			{ type: 'project', status: 'secondary', stage: '等反馈，需核实第 3 组', remind: '补图' },
+		],
+		['Inbox/B.md', { type: 'project', stage: 'writing', status: 'pause' }],
+	]);
+	app.vault.cachedRead = async () => '## 研究记录\n- 只补了一条随记';
+	const view = embed(env, JSON.stringify({ ...research, fields: { resume: 'remind' } }));
+	await view.ready;
+	assert.equal(find(host, '.vk-thread-status svg').dataset.icon, 'layers');
+	assert.equal(find(host, '.vk-resume-text').textContent, '补图');
+	assert.match(find(host, '.vk-resume-memo').textContent, /只补/);
+	const stage = '等反馈，需核实第 3 组';
+	change(find(host, 'select[aria-label="Stage"]'), stage);
+	assert.equal(host.querySelectorAll('.vk-thread').length, 1);
+	find(host, 'button.vk-thread-stage').click();
+	assert.equal(find(document, 'input[name="project-stage"]').value, stage);
+	assert.match(find(document, '.vk-thread-editor').textContent, /待实施/);
+	click(document, '取消');
+	change(find(host, 'select[aria-label="Stage"]'), '');
+	change(find(host, 'select[aria-label="项目目录"]'), 'Inbox');
+	assert.equal(find(host, '.vk-thread-stage').textContent, 'Writing');
+	assert.equal(find(host, '.vk-thread-status svg').dataset.icon, 'pause');
+	change(find(host, '.vk-search'), 'lab', 'input');
+	assert.equal(host.querySelectorAll('.vk-thread').length, 0);
+	change(find(host, 'select[aria-label="项目目录"]'), '');
+	assert.equal(find(host, '.vk-thread-title').textContent, 'A');
+	view.close();
+});
+
+test('notes in the Inbox and same-folder branches are created as independent Markdown files', async (t) => {
+	const env = await setup(t);
+	const { app, host, files } = env;
+	const group = new vk.TFolder('Lab/Shared', [new TFile('Lab/Shared/README.md')]);
+	const lab = new vk.TFolder('Lab', [group]);
+	const inbox = new vk.TFolder('Inbox');
+	app.vault.getFolderByPath = (p) => [group, lab, inbox].find((f) => f.path === p) ?? null;
+	files.set('Lab/Shared/README.md', 'original note');
+	const lookup = app.vault.getFileByPath;
+	app.vault.getFileByPath = (p) => (p === group.children[0].path ? group.children[0] : lookup(p));
+	app.metadataCache.getFileCache = () => ({ frontmatter: { type: 'project' }, headings: [] });
+	const view = embed(env, JSON.stringify({ ...research, folder: 'Lab', inboxFolder: 'Inbox' }));
+	await view.ready;
+	click(host, '项目操作');
+	vk.Menu.last.items.find((i) => i.title === '同目录新建线程').run();
+	const mode = () => find(document, '.vk-thread-editor select');
+	assert.equal(mode().value, 'note');
+	change(find(document, '.vk-thread-editor input'), 'Experiment', 'input');
+	find(document, '.vk-thread-editor .vk-save').click();
+	await settle();
+	assert.ok(files.has('Lab/Shared/Experiment.md'));
+	assert.equal(files.get('Lab/Shared/README.md'), 'original note');
+	find(host, '.vk-thread-new').click();
+	change(mode(), 'inbox');
+	change(find(document, '.vk-thread-editor input'), 'Loose', 'input');
+	change(find(document, 'input[name="project-stage"]'), '等待数据', 'input');
+	change(find(document, 'input[name="project-resume"]'), '比较两条曲线', 'input');
+	find(document, 'input[value="secondary"]').click();
+	find(document, '.vk-thread-editor .vk-save').click();
+	await settle();
+	const saved = files.get('Inbox/Loose.md');
+	assert.ok(saved);
+	const props = vk.parseYaml(vk.getFrontMatterInfo(saved).frontmatter);
+	assert.equal(props.stage, '等待数据');
+	assert.equal(props.status, 'secondary');
+	assert.equal(props.resume, '比较两条曲线');
+	assert.equal(host.querySelectorAll('.vk-thread').length, 3);
+	assert.equal(files.has('Inbox/README.md'), false);
+	view.close();
+});
+
+test('latest memo and next step are independent through successive journal edits', () => {
+	let raw = vk.threadJournalAppend('', {}, { memo: 'Observation', resume: 'Compare plots' });
+	raw = vk.threadJournalAppend(raw, {}, { memo: 'New result' });
+	assert.equal(vk.threadJournal(raw, {}).resume, 'Compare plots');
+	raw = vk.threadJournalAppend(raw, {}, { resume: 'Update figure' });
+	assert.equal(vk.threadJournal(raw, {}).memo, 'New result');
+	assert.equal(vk.threadJournal(raw, {}).resume, 'Update figure');
+});

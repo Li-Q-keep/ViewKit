@@ -153,10 +153,19 @@ export async function threadJournalDialog(
 					? undefined
 					: threadInput(
 							root,
-							resumeOnly ? '下次从哪里继续' : '下次从哪里继续（可选）',
+							resumeOnly ? '恢复点 · 下一步做什么' : '恢复点 · 下一步做什么（可选）',
 							'',
 							resumeOnly,
 						);
+				if (resume) {
+					resume.placeholder = '例如，打开对照实验，补跑窗口为 32 的一组数据';
+					el(
+						root,
+						'div',
+						'vk-hint',
+						'用一句话写下具体动作。' + (row.resume ? '当前恢复点 · ' + row.resume : ''),
+					);
+				}
 				return async () => {
 					const value = note?.value?.trim(),
 						step = resume?.value?.trim();

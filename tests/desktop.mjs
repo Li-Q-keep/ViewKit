@@ -227,6 +227,18 @@ async function run(theme, temp) {
 			assert.deepEqual(errors, []);
 			return;
 		}
+		for (const mode of ['preview', 'source']) {
+			await invoke('open', 'Flow and List.md', mode, '.vk-flow');
+			await invoke('checkFlow');
+			await capture('flow-' + mode, mode === 'preview' ? '.markdown-preview-sizer' : '.cm-content');
+			if (mode === 'preview') {
+				await invoke('openFlowEditor');
+				await capture('flow-editor', '.vk-editor');
+				await evaluate('document.querySelector(\'.vk-editor [aria-label="取消"]\').click()');
+			}
+			await invoke('closeLeaf');
+		}
+		console.log('Flow and list: Reading View and Live Preview passed.');
 		for (const [file, mode] of [
 			['Research Threads.base', null],
 			['Research Threads.md', 'source'],
@@ -236,7 +248,14 @@ async function run(theme, temp) {
 			await invoke('open', file, mode, '.vk-thread');
 			await invoke('checkThreads');
 			if (file.endsWith('.base')) await capture('threads', '.vk-bases');
-			if (file.endsWith('.view')) await invoke('writeThread');
+			if (file.endsWith('.view')) {
+				await evaluate('document.querySelector(".vk-thread-stage").click()');
+				await capture('stage-editor', '.vk-thread-editor');
+				await evaluate('document.querySelector(\'.vk-thread-editor [aria-label="取消"]\').click()');
+				await delay(350);
+				await invoke('writeThread');
+				await invoke('addBranches');
+			}
 			await invoke('closeLeaf');
 		}
 		console.log('Research Threads: Bases, Live Preview, Reading View, .view and Markdown writes passed.');

@@ -2,7 +2,7 @@ import { type App, TFolder, TFile, Notice } from 'obsidian';
 import { button, el, icon, target } from '../ui';
 import { threadDialog } from './dialog';
 import { threadBodyCommit, threadBodySnapshot, threadJournal, threadJournalLinks } from './journal';
-import type { ThreadConfig, ThreadOptions, ThreadRow } from './model';
+import { inThreadInbox, type ThreadConfig, type ThreadOptions, type ThreadRow } from './model';
 interface FileBinding {
 	file: TFile;
 	source: string;
@@ -17,8 +17,8 @@ interface FileView {
 // 目录内的文件按需读取，不在项目笔记中复制一份索引。非项目子目录不能代表整个库。
 function threadLocalFiles(app: App, row: ThreadRow, t: ThreadConfig): TFile[] {
 	if (!row.folder || row.folder === '/' || t.internalFiles === 'manual' || t.source === 'query') return [];
-	// 平铺在集合根目录的普通笔记不应列出相邻项目。
-	if (row.folder === t.folder && !row.readme && row.file?.basename !== row.folder.split('/').pop())
+	// 只有主笔记代表整个项目目录。并列的单篇线程和收件箱笔记只展示显式关联。
+	if (inThreadInbox(t, row.folder) || (!row.readme && row.file?.basename !== row.folder.split('/').pop()))
 		return [];
 	const root = app.vault.getFolderByPath(row.folder);
 	if (!root || root === app.vault.getRoot()) return [];

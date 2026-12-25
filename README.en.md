@@ -1,12 +1,12 @@
 # ViewKit
 
-[简体中文](README.md) · **English** · 1.3.0
+[简体中文](README.md) · **English** · 1.4.0
 
 **Clean, consistent, composable knowledge views for Obsidian.**
 
 ViewKit is a lightweight visual component library for homepages, maps of content (MOCs), and long-term research workspaces. Colored Lucide icons, cards, galleries, lists, navigation, and metrics make existing notes easier to discover, browse, and return to—without introducing another knowledge management system.
 
-[Getting started](#getting-started) · [Research Threads](#research-threads) · [Bases collection views](#select-and-order-properties) · [Create components](#create-components-in-a-note) · [Dynamic queries](#configure-queries) · [FAQ](#faq) · [Installation and releases](docs/Release.md)
+[Getting started](#getting-started) · [Research Threads](#research-threads) · [Illustrated flows](#illustrated-flows-and-lists) · [Bases collection views](#select-and-order-properties) · [Create components](#create-components-in-a-note) · [Dynamic queries](#configure-queries) · [FAQ](#faq) · [Installation and releases](docs/Release.md)
 
 <p align="center">
   <img src="docs/screenshots/homepage.png" alt="Research Library gallery with category tabs, covers, document actions, and pagination" width="860">
@@ -27,6 +27,7 @@ ViewKit is a lightweight visual component library for homepages, maps of content
 | Component or capability | Typical use |
 | --- | --- |
 | **Research Threads** | Track the state, stage, resume point, milestones, and resources of ongoing research |
+| **Flow** | Add illustrated steps, side-by-side comparisons, and reading lists to a note |
 | **Collection** | Gallery, Cards, and List layouts for Bases or DQL data, with search, categories, property selection, and pagination |
 | **Navigation / Links / Framework / Timeline** | Organize domain maps, knowledge indexes, related documents, and learning paths |
 | **Metrics / Heatmap** | Display meaningful counts, aggregates, and date-based activity |
@@ -72,9 +73,20 @@ None of these pages requires Dataview.
 
 ## Research Threads
 
-**Research Threads, not a traditional Project Manager.**
+**Keep the reason you stopped and the next action in sight.** A note can represent one thread, even if it lives in an Inbox alongside unrelated notes.
 
-Long-running research rarely fits fixed deadlines or meaningful completion percentages. Research Threads focuses on the research question, current stage, important findings, and a resume point—so you know where to pick up next time you open Obsidian.
+```yaml
+---
+type: project
+status: secondary
+stage: Validation pending one long-window control
+resume: Run the same sequence with a window of 32.
+---
+```
+
+- **Status** identifies the kind of attention a thread needs. Choose `active` for regular work, `secondary` for occasional work, `waiting` for external dependencies, `paused` for a deliberate break, `incubating` for an early idea, or `archived` for finished work. The older spelling `pause` maps to Paused by default.
+- **Stage** accepts a short explanation of where progress stopped. [Click the stage](docs/screenshots/stage-editor.png) to type freely or use an existing suggestion. The filter lists stages currently in use.
+- **Resume point** holds a single next action. Set the initial `resume` property when creating a thread. The pencil appends a new step to the research log. The latest explicit step takes precedence over the property. To reuse `remind`, map the resume field to it.
 
 <p align="center">
   <img src="docs/screenshots/light-threads.png" alt="Research Thread cards with status, stage, resume point, milestones, and file links" width="860">
@@ -90,20 +102,49 @@ Choose **Create component → Research Threads**, or paste this code block into 
 {"version":1,"type":"collection","preset":"research","columns":2}
 ```
 
-By default, ViewKit looks for notes with `type: project` throughout the vault. For large vaults, specify an existing project directory in the editor.
+By default, ViewKit looks for notes with `type: project` throughout the vault. For large vaults, choose an existing project directory. To include scattered notes, add an optional Inbox folder. Replace both paths with folders in your vault.
+
+```viewkit
+{"version":1,"type":"collection","preset":"research","folder":"1 Projects/Demo","inboxFolder":"Inbox","columns":2}
+```
+
+Choose **New project → Inbox note** to capture an idea. Only notes matching the configured type are included, even in README-only mode. Use **… → New thread in the same folder** on a project card to create independent sibling notes in automatic or typed mode. Filter by folder to see the siblings together. Regular notes and Inbox threads show explicitly linked files. A project README or folder-named note can also collect files in its directory. Link other project notes to connect work across folders.
 
 | Action | Behavior and storage |
 | --- | --- |
 | Create a thread | Select **+ New project** and review the path. By default, this creates `Project name/README.md`; a single note and a [template](demo/Templates/Research%20Project.md) are also supported. |
 | Change status or stage | Click a status or stage, or use **… → Project properties** to update the mapped properties in the source note. |
-| Record work and resume later | Use the quick-note icon for findings and next steps, the pencil for a resume point, and the flag to append a milestone. Body records take precedence over the `resume` property. |
+| Record work and resume later | Use the quick-note icon for findings and next steps, the pencil for a resume point, and the flag to append a milestone. Each has its own latest entry. Adding a finding alone preserves the next action. |
 | Associate files | Open the folder action, choose the option to associate other files, then search and select them. Links are written under the related-files section. Removing an association removes only a recognizable standalone wikilink line, not the file itself. |
 
-The same cards are available through **Bases → ViewKit collection → Preset → Research Threads**. Use **Research fields** to map the research-specific fields. Switch back to **Default** for a standard collection following selected properties.
+The same cards are available through **Bases → ViewKit collection → Preset → Research Threads**. Use **Research fields** to map research fields. Include both folders in the [native Base filters](demo/Research%20Threads.base) to see both sources. Switch back to **Default** for a standard collection following selected properties.
 
 Editor previews and Dataview query results are read-only. Check field mappings before editing older notes, especially if a field such as `status` already contains a free-form progress description.
 
 [Field mappings, templates, and write rules](docs/Research.md) · [Shared .view](demo/Research%20Threads.view) · [Bases example](demo/Research%20Threads.base) · [Dark theme](docs/screenshots/dark-threads.png) · [Phone simulation](docs/screenshots/light-phone-threads.png)
+
+## Illustrated flows and lists
+
+Choose **Create component → 图文流程 / 列表**. Write a title, body and caption for each row. Use **添加一行** to add a step or **添加并排对比块** to put a comparison beside the first block. Reorder rows with the arrow buttons. Switch styles without losing content, then insert the block into the current note or copy it.
+
+![Three ordered steps, a comparison and a reading list with local thumbnails](docs/screenshots/light-flow.png)
+
+Paste this example into a note. Set `variant` to `flow` for downward arrows or `list` for thin dividers. A row can hold up to two blocks. They stack in narrow panes. Each block can have its own icon, accent, background and title link.
+
+```viewkit
+{
+  "version": 1, "type": "flow", "variant": "flow",
+  "items": [
+    {"title":"Fix the input","description":"Use one sequence for both runs.","caption":"Keep the seed fixed","icon":"sliders-horizontal","color":"blue","background":true},
+    {"title":"Short window","description":"Check response time.","compare":{"title":"Long window","description":"Check stability."}},
+    {"title":"Compare errors","caption":"Measure both sides of the change point."}
+  ]
+}
+```
+
+Select a local image by filename or add `"image":"Covers/tree.svg"` to a block. Thumbnails load on demand from the vault, always to the left of the text. A missing image shows a placeholder. For branching paths and cycles, use Mermaid.
+
+[Both styles](demo/Flow%20and%20List.md) · [Editor](docs/screenshots/flow-editor.png) · [Dark theme](docs/screenshots/dark-flow.png) · [Phone simulation](docs/screenshots/light-phone-flow.png)
 
 ## Select and order properties
 
@@ -230,6 +271,7 @@ Embed it on a separate line in your homepage using `![[Focus List.base#Essential
 | Link panel | `links` | [Curated reading](demo/Views/Curated.view) |
 | Framework | `framework` | [Research directions](demo/Views/Frontiers.view), with nested children |
 | Metrics | `metrics` | [Reading goals and statistics](demo/Inline%20Components.md), mixing manual and queried values |
+| Illustrated flows and lists | `flow` | [Ordered steps and paired comparisons](demo/Flow%20and%20List.md) |
 | Timeline | `timeline` | [Literature timeline](demo/Views/Papers.view), displayed in input order |
 | Collection | `collection` | [Searchable query index](demo/Views/Knowledge%20Index.view), requires Dataview |
 | Research Threads | `collection` + `preset: research` | [Resume research](demo/Research%20Threads.md), using project properties and body records |
@@ -346,7 +388,7 @@ Cards are recommended for phone-sized screens. List supports horizontal scrollin
 
 ## Versions and development
 
-The minimum target version is Obsidian 1.10.0. Development uses the public API type definitions for 1.12.3. Desktop testing covers Windows 1.13.7 and 1.14.4, with Dataview 0.5.68. Mobile layouts and touch behavior have been simulated on desktop; physical iOS and Android devices, the minimum version, and third-party themes have not yet been tested.
+The minimum target version is Obsidian 1.10.0. Development uses the public API type definitions for 1.12.3. ViewKit 1.4.0 was tested on Windows with Obsidian 1.14.4 and 1.15.1, with Dataview 0.5.68. Mobile layouts and touch behavior have been simulated on desktop; physical iOS and Android devices, the minimum version, and third-party themes have not yet been tested.
 
 Use Node.js 22.18. Run `npm ci` and `npm run check` from the source directory. If the default cache is not writable, use `npm.cmd ci --cache "$env:TEMP\viewkit-npm-cache"` in PowerShell. Run `npm run package` to generate the installable plugin and standalone demo vault.
 

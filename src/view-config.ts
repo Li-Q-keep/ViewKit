@@ -18,6 +18,7 @@ export const components = [
 	'framework',
 	'metrics',
 	'timeline',
+	'flow',
 	'collection',
 	'heatmap',
 ] as const;
@@ -27,12 +28,18 @@ export interface MetricQuery {
 	aggregate?: (typeof aggregates)[number];
 	field?: string;
 }
-export interface ViewItem {
+export interface FlowBlock {
 	title: string;
 	description?: string;
 	icon?: string;
 	color?: string;
 	link?: string;
+	image?: string;
+	caption?: string;
+	background?: boolean;
+}
+export interface ViewItem extends FlowBlock {
+	compare?: FlowBlock;
 	value?: string | number;
 	metric?: MetricQuery;
 	date?: string;
@@ -45,6 +52,7 @@ export interface ViewSpec
 	version: 1;
 	type: (typeof components)[number];
 	heading?: string;
+	variant?: 'flow' | 'list';
 	description?: string;
 	icon?: string;
 	columns?: number;
@@ -112,6 +120,25 @@ function validateMetric(metric: unknown, at: string) {
 	if (metric.aggregate !== undefined && !aggregates.some((op) => op === metric.aggregate)) {
 		throw new Error(at + ' 的统计方式无效。');
 	}
+}
+
+/** 一个条目代表一行，只允许在右侧附加一个独立对比块。 */
+function validateFlow(items: unknown) {
+	if (!Array.isArray(items)) throw new Error('items 应为数组。');
+	const fields = ['title', 'description', 'caption', 'image', 'color', 'icon', 'link'];
+	const block = (item: unknown, at: string, paired = false): number => {
+		object(item, at);
+		checkKeys(item, [...fields, 'background', ...(paired ? [] : ['compare'])], at);
+		checkText(item, fields, at);
+		if (typeof item.title !== 'string' || !item.title.trim()) throw new Error(at + ' 缺少标题。');
+		if (item.background !== undefined && typeof item.background !== 'boolean')
+			throw new Error(at + '.background 应为布尔值。');
+		return item.compare === undefined ? 1 : 1 + block(item.compare, at + '.compare', true);
+	};
+	let count = 0;
+	for (const [index, item] of items.entries() as ArrayIterator<[number, unknown]>)
+		count += block(item, 'items[' + index + ']');
+	return count;
 }
 
 function validateItems(items: unknown, location: string, level = 1, metrics = false): number {
@@ -221,6 +248,11 @@ export function parseView(source: string): ViewSpec {
 	if (!components.some((key) => data.type === key)) throw new Error('不支持此组件类型。');
 	const labels = ['heading', 'description', 'icon'];
 	const allowed = ['version', 'type', ...labels, 'columns', 'density', 'tint', 'items'];
+	if (data.type === 'flow') {
+		allowed.push('variant');
+		if (data.variant !== undefined && data.variant !== 'flow' && data.variant !== 'list')
+			throw new Error('图文样式应为 flow 或 list。');
+	}
 	if (data.type === 'collection' || data.type === 'heatmap') {
 		allowed.push(
 			'query',
@@ -255,8 +287,11 @@ export function parseView(source: string): ViewSpec {
 	if (data.density !== undefined && !densities.some((d) => d === data.density))
 		throw new Error('密度参数无效。');
 	if (data.tint !== undefined && typeof data.tint !== 'boolean') throw new Error('tint 应为布尔值。');
-	if (validateItems(data.items, 'items', 1, data.type === 'metrics') > 1000)
-		throw new Error('静态组件最多支持 1000 条记录，请拆分视图。');
+	const count =
+		data.type === 'flow'
+			? validateFlow(data.items)
+			: validateItems(data.items, 'items', 1, data.type === 'metrics');
+	if (count > 1000) throw new Error('静态组件最多支持 1000 条记录，请拆分视图。');
 	if (data.type === 'heatmap' && !data.query) {
 		for (const item of data.items as ViewItem[]) {
 			if (

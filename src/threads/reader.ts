@@ -6,7 +6,7 @@ import type { ThreadConfig, ThreadJournal, ThreadRow } from './model';
 export function setJournal(row: ThreadRow, journal: ThreadJournal) {
 	row.journal = journal;
 	row.journalError = false;
-	row.resume = journal.resume || journal.memo || row.propertyResume;
+	row.resume = journal.resume || row.propertyResume;
 	Object.assign(row.values, { resume: row.resume, memo: journal.memo, milestone: journal.milestone });
 }
 

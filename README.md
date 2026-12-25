@@ -1,12 +1,12 @@
 # ViewKit
 
-**简体中文** · [English](README.en.md) · 1.3.0
+**简体中文** · [English](README.en.md) · 1.4.0
 
 **为 Obsidian 打造简洁、统一、可组合的知识视图。**
 
 ViewKit 是一个轻量的视觉组件库，适合搭建个人主页（Homepage）、领域地图（MOC）和长期科研工作台。使用彩色 Lucide 图标、卡片、画廊、列表、导航和统计组件，让已有笔记更容易查找、浏览和继续使用，而不是建立另一套知识管理系统。
 
-[快速开始](#开始使用) · [科研线程](#科研线程) · [Bases 集合视图](#自选属性和顺序) · [创建组件](#在笔记里新建组件) · [动态查询](#配置查询) · [常见问题](#常见问题) · [安装与发布](docs/Release.md)
+[快速开始](#开始使用) · [科研线程](#科研线程) · [图文流程与列表](#图文流程与列表) · [Bases 集合视图](#自选属性和顺序) · [创建组件](#在笔记里新建组件) · [动态查询](#配置查询) · [常见问题](#常见问题) · [安装与发布](docs/Release.md)
 
 <p align="center">
   <img src="docs/screenshots/homepage.png" alt="Research Library：带分类、封面、文档入口和分页的 ViewKit 资料画廊" width="860">
@@ -27,6 +27,7 @@ ViewKit 是一个轻量的视觉组件库，适合搭建个人主页（Homepage�
 | 组件与能力 | 典型用途 |
 | --- | --- |
 | **Research Threads（科研线程）** | 管理长期研究的状态、阶段、恢复点、里程碑与资料入口 |
+| **Flow（图文流程与列表）** | 在笔记内编排步骤、并排对比方案、用左图右文介绍资料 |
 | **Collection（资料集合）** | 原生 Bases 或 DQL 数据的 Gallery、Cards、List 展示，支持搜索、分类、属性选择与分页 |
 | **Navigation / Links / Framework / Timeline** | 搭建领域地图、知识目录、关联文档和学习路线 |
 | **Metrics / Heatmap** | 显示有实际意义的数量统计和日期分布 |
@@ -72,9 +73,20 @@ ViewKit 是一个轻量的视觉组件库，适合搭建个人主页（Homepage�
 
 ## 科研线程
 
-**Research Threads，而不是传统 Project Manager。**
+**下次打开笔记时，先看为什么停下，再看下一步。** 例如，验证还缺一组对照时，这条线程可以这样写。
 
-长期科研很难通过固定截止日期或完成百分比准确描述。科研线程关注当前研究的问题、阶段、关键结论与恢复点，让你下次打开 Obsidian 时知道从哪里继续。
+```yaml
+---
+type: project
+status: secondary
+stage: 验证中，还缺一组长窗口对照
+resume: 用同一条序列补跑窗口长度为 32 的实验。
+---
+```
+
+- **状态 `status`**　`active` 持续推进，`secondary` 有空就做，`waiting` 等外部条件，`paused` 主动暂停，`incubating` 酝酿，`archived` 归档。旧值 `pause` 默认显示为 Paused。状态标签和卡片共用图标。
+- **阶段 `stage`**　[点阶段](docs/screenshots/stage-editor.png)写半句话，例如“写初稿，图 3 还没定”或“返修中，等合作者意见”。保留旧的阶段选项，也可以直接输入。
+- **恢复点 `resume`**　新建时写一句可执行的动作。点铅笔会把新动作追加到 Markdown 正文。卡片优先显示最近一次明确的“继续”，没有时使用属性。旧笔记若使用 `remind`，可在「科研字段与快捷入口」把恢复点映射到该字段。
 
 <p align="center">
   <img src="docs/screenshots/light-threads.png" alt="科研线程卡片：研究状态、阶段、恢复点、里程碑及文件入口" width="860">
@@ -90,20 +102,49 @@ ViewKit 是一个轻量的视觉组件库，适合搭建个人主页（Homepage�
 {"version":1,"type":"collection","preset":"research","columns":2}
 ```
 
-默认查找库中 `type: project` 的笔记。较大的库建议在编辑器中指定项目目录。
+默认查找库中 `type: project` 的笔记。较大的库建议指定项目目录。想同时看到零散想法和正式项目，可按[演示库](demo/Research%20Threads.md)设置两个已有目录。
+
+```viewkit
+{"version":1,"type":"collection","preset":"research","folder":"1 Projects/Demo","inboxFolder":"Inbox","columns":2}
+```
+
+**收件箱**只收录类型匹配的笔记，无需 README。点击「新项目 → 收件箱单篇」保存一条想法。**同目录分支**用「… → 同目录新建线程」创建，各自独立保存进度。用「全部目录」筛选同级线程。普通单篇只展示显式关联的文件，项目主笔记可以汇总子目录。跨目录的关系可用双链表达。
 
 | 操作 | 行为与保存位置 |
 | --- | --- |
 | 建立研究线程 | 点击 **＋ 新项目**，核对路径；默认创建 `项目名/README.md`，也可使用单篇笔记与[模板](demo/Templates/Research%20Project.md) |
 | 调整状态与阶段 | 点击状态或阶段，或通过 **… → 项目属性** 修改映射的笔记属性 |
-| 工作记录与恢复点 | 随记图标记录结论和下一步，铅笔单独编辑恢复点，旗帜追加里程碑；正文记录优先于 `resume` 属性 |
+| 工作记录与恢复点 | 随记图标记录结论和下一步，铅笔追加恢复点，旗帜追加里程碑。三类内容分别保留最新记录 |
 | 关联文件 | 文件夹 → 关联其他文件，搜索并勾选；保存后在「相关文件」下写入双链。取消关联仅移除可确认的独立双链行，不删除文件 |
 
-在 **Bases → ViewKit collection → Preset → Research Threads** 中，也能使用相同卡片。**Research fields** 控制科研字段来源。普通集合可切回 **Default**，继续按自选属性显示。
+在 **Bases → ViewKit collection → Preset → Research Threads** 中，也能使用相同卡片。**Research fields** 控制科研字段来源。Base 的筛选条件需要同时包含项目目录和 Inbox，见[示例文件](demo/Research%20Threads.base)。普通集合可切回 **Default**，继续按自选属性显示。
 
 编辑器预览与 Dataview 查询结果为只读。使用旧项目笔记前，请检查属性映射，尤其避免将原本用于进展描述的 `status` 直接作为状态字段编辑。
 
 [字段映射、模板与写入规则](docs/Research.md) · [共享 .view](demo/Research%20Threads.view) · [Bases 示例](demo/Research%20Threads.base) · [深色主题](docs/screenshots/dark-threads.png) · [手机仿真](docs/screenshots/light-phone-threads.png)
+
+## 图文流程与列表
+
+在笔记中选择 **新建组件 → 图文流程 / 列表**。先填标题、正文和注释，点「添加一行」增加步骤。需要比较两个方案时，点「添加并排对比块」。用上移、下移调整顺序。切换样式会保留已填内容，最后可直接插入当前笔记，或复制代码块。
+
+![三步流程、并排对照与两行图文资料](docs/screenshots/light-flow.png)
+
+下例可直接粘贴。`variant` 设为 `flow` 时行间有向下箭头，设为 `list` 时使用细分割线。每行最多两个块，窄屏自动上下排列。每个块都可选图标、主题色、浅底卡片和标题链接。
+
+```viewkit
+{
+  "version": 1, "type": "flow", "variant": "flow",
+  "items": [
+    {"title":"固定输入","description":"两组共用一条观测序列。","caption":"固定随机种子","icon":"sliders-horizontal","color":"blue","background":true},
+    {"title":"短窗口","description":"检查响应速度。","compare":{"title":"长窗口","description":"检查稳定性。"}},
+    {"title":"比较误差","caption":"分别计算切换前后两个区间"}
+  ]
+}
+```
+
+缩略图可点图片按钮按文件名搜索，或在对应块中写 `"image":"Covers/tree.svg"`。只加载库内图片，图在左，文字在右。图片丢失时显示占位图标。适合顺序步骤、两组对照和阅读列表，复杂分支和回路建议继续用 Mermaid。
+
+[双样式示例](demo/Flow%20and%20List.md) · [编辑器](docs/screenshots/flow-editor.png) · [深色主题](docs/screenshots/dark-flow.png) · [手机仿真](docs/screenshots/light-phone-flow.png)
 
 ## 自选属性和顺序
 
@@ -230,6 +271,7 @@ views:
 | 链接面板 | `links` | [精选阅读](demo/Views/Curated.view) |
 | 层级框架 | `framework` | [研究方向](demo/Views/Frontiers.view)，支持 children 嵌套 |
 | 指标 | `metrics` | [阅读目标与统计](demo/Inline%20Components.md)，手填与查询混用 |
+| 图文流程与列表 | `flow` | [步骤与对照](demo/Flow%20and%20List.md)，图文行按顺序排列 |
 | 时间线 | `timeline` | [文献脉络](demo/Views/Papers.view)，按录入顺序显示 |
 | 资料集合 | `collection` | [查询索引](demo/Views/Knowledge%20Index.view)，需 Dataview |
 | 科研线程 | `collection` + `preset: research` | [继续研究](demo/Research%20Threads.md)，读取项目属性与正文进展 |
@@ -346,7 +388,7 @@ LIMIT 100
 
 ## 版本与开发
 
-最低目标版本为 Obsidian 1.10.0。开发使用 1.12.3 公开 API 类型，桌面验证覆盖 Windows 1.13.7、1.14.4，Dataview 验证版本为 0.5.68。已完成桌面端移动布局及触控仿真；尚未在 iOS / Android 真机、最低版本或第三方主题上实测。
+最低目标版本为 Obsidian 1.10.0。开发使用 1.12.3 公开 API 类型，1.4.0 桌面验证覆盖 Windows 上的 Obsidian 1.14.4、1.15.1，Dataview 验证版本为 0.5.68。已完成桌面端移动布局及触控仿真；尚未在 iOS / Android 真机、最低版本或第三方主题上实测。
 
 使用 Node.js 22.18，在源码目录运行 `npm ci` 与 `npm run check`。本机默认缓存不可写时，可在 PowerShell 执行 `npm.cmd ci --cache "$env:TEMP\viewkit-npm-cache"`。运行 `npm run package` 生成安装目录和独立演示库。
 

@@ -71,6 +71,19 @@ function threadChoiceId(choices: ThreadChoice[], value: string) {
 		value
 	);
 }
+function statusId(choices: ThreadChoice[], value: string) {
+	const id = threadChoiceId(choices, value);
+	// 尊重用户定义的状态，只有未定义 pause 时才兼容旧拼写。
+	if (id.toLowerCase() === 'pause' && !choices.some((s) => s.id === id))
+		return choices.find((s) => s.id === 'paused')?.id ?? id;
+	return id;
+}
+
+/** 以完整目录段匹配，避免将 Inbox-old 当成 Inbox 的子目录。 */
+export function inThreadInbox(t: ThreadOptions['thread'], path: string) {
+	return !!t.inboxFolder && (path === t.inboxFolder || path.startsWith(t.inboxFolder + '/'));
+}
+
 export function threadRow(
 	app: App,
 	options: ThreadOptions,
@@ -107,7 +120,7 @@ export function threadRow(
 		progress: get(keys.progress),
 		resume: get(keys.resume),
 		category: get(keys.domains),
-		status: threadChoiceId(t.statuses, get(keys.status)),
+		status: statusId(t.statuses, get(keys.status)),
 		stage: threadChoiceId(t.stages, get(keys.stage)),
 		color: get(keys.color),
 		icon: get(keys.icon),
@@ -153,6 +166,7 @@ export function threadRow(
 		progress: row.progress,
 		summary: row.description,
 		'file.name': name,
+		'file.folder': folder,
 	});
 	const writable =
 		!t.preview &&
@@ -175,16 +189,22 @@ export function threadFromFile(
 	const target = options.thread;
 	const readme = /^readme$/i.test(file.basename);
 	const type = threadValue(data.type);
-	if (target.projectSource === 'readme' && !readme) return;
-	if (type !== target.type && !(target.projectSource === 'readme' && readme && !type)) return;
+	// 收件箱始终显式匹配 type，不会把无关的 README 或零散笔记当成项目。
+	if (target.projectSource === 'readme' && !inThreadInbox(target, file.path)) {
+		if (!readme || (type && type !== target.type)) return;
+	} else if (type !== target.type) return;
 	return threadRow(app, options, data, file, entry);
 }
 export function threadSources(rows: ThreadRow[], options: ThreadOptions) {
 	if (options.thread.projectSource !== 'auto') return rows;
-	// A typed README supersedes the old project note. A bare template must never hide it.
+	// 仅匹配类型的 README 替代目录同名主笔记，收件箱里的笔记始终独立。
 	const index = new Set(rows.filter((row) => row.readme).map((row) => row.folder));
 	return rows.filter(
-		(row) => row.readme || !index.has(row.folder) || row.file?.basename !== row.folder.split('/').pop(),
+		(row) =>
+			row.readme ||
+			inThreadInbox(options.thread, row.folder) ||
+			!index.has(row.folder) ||
+			row.file?.basename !== row.folder.split('/').pop(),
 	);
 }
 export function threadFolderRows(app: App, options: ThreadOptions) {
@@ -204,6 +224,15 @@ export function threadFolderRows(app: App, options: ThreadOptions) {
 			}
 		}
 	};
-	visit(folder);
+	// 若两个根目录嵌套，只遍历较大的子树一次。
+	const { inboxFolder, folder: main } = options.thread;
+	if (!inboxFolder || main === '/' || inboxFolder === main || inboxFolder.startsWith(main + '/')) {
+		visit(folder);
+	} else {
+		const inbox = app.vault.getFolderByPath(inboxFolder);
+		// 收件箱尚未创建或改名时，仍可浏览主目录。视图会提示路径问题。
+		if (!inbox || !inThreadInbox(options.thread, main)) visit(folder);
+		if (inbox) visit(inbox);
+	}
 	return threadSources(rows, options);
 }

@@ -5,8 +5,8 @@ import { hasOwnKey } from '../compat';
 import { button, el, icon } from '../ui';
 import type { ViewSpec } from '../view-config';
 import { threadPathPicker, threadInput } from './dialog';
-import { threadOptionIcons } from './editing';
 import {
+	threadOptionIcons,
 	threadFields,
 	threadSettings,
 	threadPreferences,
@@ -75,6 +75,13 @@ export function threadControls(form: HTMLElement, spec: ViewSpec, editor: Thread
 		const data = el(form, 'div', 'vk-pair');
 		threadPathPicker(editor.app, setting(data, 'folder'), true);
 		setting(data, 'projectType');
+		threadPathPicker(editor.app, setting(form, 'inboxFolder'), true);
+		el(
+			form,
+			'div',
+			'vk-hint',
+			'收件箱只收录匹配 type 的单篇线程，无需 README。同一项目下可并列保存多篇线程笔记。',
+		);
 		const management = group(form, '项目文件管理');
 		for (const key of ['projectSource', 'createMode', 'internalFiles'] as const) pref(management, key);
 		threadPathPicker(editor.app, setting(management, 'template'), false);
@@ -158,7 +165,12 @@ export function threadControls(form: HTMLElement, spec: ViewSpec, editor: Thread
 	const statusInput = setting(expert, 'statuses');
 	statusInput.onchange = drawChoices;
 	setting(expert, 'stages');
-	el(expert, 'div', 'vk-hint', '用英文逗号分隔，例如 active=推进中:green,waiting=等待:orange。');
+	el(
+		expert,
+		'div',
+		'vk-hint',
+		'状态用英文逗号分隔，如 active=推进中:green,secondary=低频:blue。阶段仅提供建议，不限制输入。',
+	);
 	input(
 		controls,
 		'searchFields',

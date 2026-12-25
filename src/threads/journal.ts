@@ -147,7 +147,7 @@ export function threadJournal(raw: string, t: JournalConfig): ThreadJournal {
 						.replace(/\s*\[end::[^\]]*\]$/, '')
 						.trim();
 				} else {
-					result.memo = result.resume = '';
+					// 随记和恢复点分别取最后一条，单独补记实验结果时保留下次的动作。
 					field = /^继续[：:]/.test(value) ? 'resume' : 'memo';
 					result[field] = value.replace(/^继续[：:]\s*/, '');
 				}

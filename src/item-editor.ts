@@ -1,10 +1,13 @@
-import { button, el } from './ui';
+import type { App } from 'obsidian';
+import { ViewPicker } from './data-editor';
+import { button, el, imageExtension } from './ui';
 import { metricEditor } from './metric-editor';
-import type { ViewItem, ViewSpec } from './view-config';
+import type { FlowBlock, ViewItem, ViewSpec } from './view-config';
 
 /** 每次编辑器切换草稿时，重新绑定当前条目。折叠的子树在展开时才创建表单控件。 */
 export class ItemEditor {
 	constructor(
+		private app: App,
 		private draft: ViewSpec,
 		private input: (
 			parent: HTMLElement,
@@ -19,7 +22,14 @@ export class ItemEditor {
 	) {}
 	draw(form: HTMLElement) {
 		const items = this.draft.items;
-		el(form, 'div', 'vk-section-name', '条目');
+		el(form, 'div', 'vk-section-name', this.draft.type === 'flow' ? '图文行' : '条目');
+		if (this.draft.type === 'flow')
+			el(
+				form,
+				'div',
+				'vk-hint',
+				'一条对应一行。可在同一行添加对比块，窄屏自动上下排列。缩略图始终在文字左侧。',
+			);
 		this.entries(el(form, 'div', 'vk-entries'), items, 1, items[0]);
 	}
 
@@ -45,7 +55,25 @@ export class ItemEditor {
 					item.title = v;
 					title.textContent = v || '新条目';
 				});
-				if (this.draft.type === 'heatmap') {
+				if (this.draft.type === 'flow') {
+					this.flowBlock(body, item);
+					if (item.compare) {
+						const other = item.compare;
+						el(body, 'div', 'vk-section-name', '右侧对比块');
+						this.input(body, 'compare-title', '对比标题', other.title, (v) => {
+							other.title = v;
+						});
+						this.flowBlock(body, other);
+					}
+					button(body, item.compare ? '移除对比块' : '添加并排对比块', () => {
+						if (item.compare) delete item.compare;
+						else item.compare = { title: '对比项', color: 'purple', background: true };
+						redraw(item);
+						root
+							.querySelector<HTMLInputElement>('details[open] input[name="compare-title"]')
+							?.select();
+					}).classList.add('vk-compare');
+				} else if (this.draft.type === 'heatmap') {
 					const pair = el(body, 'div', 'vk-pair');
 					this.input(pair, 'date', '日期', item.date, (v) => {
 						item.date = v;
@@ -154,7 +182,7 @@ export class ItemEditor {
 				if (box.open && box.children.length === 1) edit();
 			};
 		});
-		button(root, parent ? '添加子项' : '添加条目', () => {
+		button(root, parent ? '添加子项' : this.draft.type === 'flow' ? '添加一行' : '添加条目', () => {
 			const item: ViewItem = { title: '新条目' };
 			if (this.draft.type === 'heatmap') {
 				const date = new Date();
@@ -167,6 +195,90 @@ export class ItemEditor {
 			redraw(item);
 			root.querySelector<HTMLInputElement>(':scope > details[open] input[name="title"]')?.select();
 		}).classList.add(parent ? 'vk-add-child' : 'vk-add-item');
+	}
+
+	private flowBlock(parent: HTMLElement, item: FlowBlock) {
+		const body = el(parent, 'label', 'vk-field');
+		el(body, 'span', '', '正文');
+		const text = el(body, 'textarea', 'vk-flow-input');
+		text.rows = 2;
+		text.name = 'description';
+		text.value = item.description ?? '';
+		text.oninput = () => {
+			item.description = text.value;
+			this.preview();
+		};
+		this.input(
+			parent,
+			'caption',
+			'注释',
+			item.caption,
+			(v) => {
+				item.caption = v;
+			},
+			'补充说明、参数或数据来源',
+		);
+		const pair = el(parent, 'div', 'vk-pair');
+		this.input(pair, 'icon', 'Lucide 图标', item.icon, (v) => {
+			item.icon = v;
+		});
+		this.input(
+			pair,
+			'color',
+			'主题色',
+			item.color,
+			(v) => {
+				item.color = v;
+			},
+			'blue 或 #527eac',
+		);
+		const wrap = el(parent, 'label', 'vk-toggle');
+		const fill = el(wrap, 'input');
+		fill.type = 'checkbox';
+		fill.name = 'background';
+		fill.checked = !!item.background;
+		fill.onchange = () => {
+			item.background = fill.checked;
+			this.preview();
+		};
+		el(wrap, 'span', '', '用主题色填充浅色卡片');
+		const picker = el(parent, 'div', 'vk-picker-field');
+		const input = this.input(
+			picker,
+			'image',
+			'缩略图',
+			item.image,
+			(v) => {
+				item.image = v;
+			},
+			'库内图片路径或 [[示例.png]]',
+		);
+		button(
+			picker,
+			'选择库内图片',
+			() => {
+				new ViewPicker(
+					this.app,
+					(file) => {
+						input.value = item.image = file.path;
+						this.preview();
+					},
+					'搜索库内图片',
+					imageExtension,
+				).open();
+			},
+			'image',
+		);
+		this.input(
+			parent,
+			'link',
+			'标题链接',
+			item.link,
+			(v) => {
+				item.link = v;
+			},
+			'可选 · [[内部链接]] 或 https://…',
+		);
 	}
 
 	private actions(root: HTMLElement, item: ViewItem) {

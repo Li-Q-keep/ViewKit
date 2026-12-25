@@ -277,6 +277,18 @@ export class ViewEditor extends Modal {
 			return;
 		}
 		const settings = el(form, 'div', 'vk-editor-row');
+		if (draft.type === 'flow') {
+			dropdown(
+				settings,
+				'图文样式',
+				{ flow: '流程式 · 箭头', list: '列表式 · 分割线' },
+				draft.variant ?? 'flow',
+				(v) => {
+					draft.variant = v === 'list' ? 'list' : 'flow';
+					this.preview();
+				},
+			);
+		}
 		if (['navigation', 'links', 'metrics'].includes(draft.type)) {
 			dropdown(
 				settings,
@@ -326,6 +338,7 @@ export class ViewEditor extends Modal {
 
 	private dataFields(form: HTMLElement) {
 		new ItemEditor(
+			this.app,
 			this.draft,
 			this.input.bind(this),
 			() => this.preview(),

@@ -1,11 +1,14 @@
 filters:
   and:
-    - file.inFolder("1 Projects/Demo")
+    - or:
+        - file.inFolder("1 Projects/Demo")
+        - file.inFolder("Inbox")
     - type == "project"
 views:
   - type: viewkit-collection
     name: Research Threads
     preset: research
     folder: 1 Projects/Demo
+    inboxFolder: Inbox
     template: Templates/Research Project.md
     columns: 2

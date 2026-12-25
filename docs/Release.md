@@ -76,7 +76,7 @@ git status --short
 确认没有个人笔记、账号凭据或本地设置，按需检查 `git diff --cached`，然后再执行以下命令。如果远端已有其他提交，先处理分支差异，避免强制推送。
 
 ```powershell
-git commit -m "Release ViewKit 1.3.0 with research threads"
+git commit -m "Release ViewKit 1.4.0 with thread branches and illustrated flows"
 git push -u origin main
 ```
 
@@ -84,7 +84,7 @@ git push -u origin main
 
 ## 在 GitHub 创建 Release
 
-下列两条路线选一条。两种方式都需要让标签与 manifest.json 的版本**完全相同**。例如版本为 `1.3.0`，标签写 `1.3.0`，不要加 `v`。Release 标题可写 ViewKit 1.3.0。
+下列两条路线选一条。两种方式都需要让标签与 manifest.json 的版本**完全相同**。例如版本为 `1.4.0`，标签写 `1.4.0`，不要加 `v`。Release 标题可写 ViewKit 1.4.0。
 
 ### 路线 A　用仓库中的工作流生成草稿
 

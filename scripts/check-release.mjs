@@ -32,6 +32,8 @@ assert.deepEqual(
 	'Check for desktop-only or unbundled dependencies',
 );
 assert.match(css, /\.vk-thread-grid/);
+assert.match(bundle, /vk-flow-block/);
+assert.match(css, /\.vk-flow-block/);
 assert.doesNotMatch(bundle, /sourceMappingURL=|vkDesktopProbe/);
 assert.match(css, /\.viewkit\s*\{/);
 console.log(id, version, 'Release files verified. Declared minimum Obsidian version', minAppVersion);

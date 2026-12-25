@@ -16,6 +16,9 @@ import { isDate } from '../view-config';
 import { threadDialog, threadChoice, threadInput, threadPathPicker } from './dialog';
 import { threadBodyFile } from './journal';
 import {
+	inThreadInbox,
+	threadFromFile,
+	threadOptionIcons,
 	threadFields,
 	threadFieldValues,
 	threadHints,
@@ -69,28 +72,32 @@ async function threadTemplate(
 	const body = info.exists ? source.slice(info.contentStart) : source;
 	return { props: props as Raw, body: body.replaceAll('{{title}}', () => title) };
 }
-// Compare against rendered values so unchanged fields retain their original types.
-export const threadOptionIcons = new Map(
-	Object.entries({
-		active: 'play',
-		secondary: 'layers',
-		waiting: 'hourglass',
-		incubating: 'sprout',
-		paused: 'pause',
-		archived: 'archive',
-		idea: 'lightbulb',
-		learning: 'book-open',
-		modeling: 'network',
-		exploring: 'compass',
-		validating: 'flask-conical',
-		writing: 'pen-line',
-		revision: 'file-check',
-	}),
-);
+/** 阶段是自由文本。保留旧标识的显示名和快捷填入，保存时不重写未改动的值。 */
+function threadStageInput(root: HTMLElement, config: ThreadConfig, value: string) {
+	const input = threadInput(root, '阶段 · 为什么停在这里', value);
+	input.name = 'project-stage';
+	input.placeholder = '验证中，还缺一组对照';
+	el(
+		root,
+		'div',
+		'vk-hint',
+		'写半句话即可，例如验证中、写初稿、改稿、被打断、等合作者反馈、返修中、待实施。',
+	);
+	if (config.stages.length) {
+		const choices = el(root, 'div', 'vk-thread-options vk-stage-suggestions');
+		for (const { id, label } of config.stages) {
+			button(choices, label, () => {
+				input.value = id;
+				input.focus();
+			}).title = label + ' · ' + id;
+		}
+	}
+	return () => input.value.trim();
+}
 function threadPanelChoices(
 	root: HTMLElement,
 	...args:
-		| [key: 'status' | 'stage', choices: ThreadChoice[], selected: string]
+		| [key: 'status', choices: ThreadChoice[], selected: string]
 		| [key: 'domains', choices: string[], selected: string[]]
 ) {
 	const [key, choices, selected] = args;
@@ -116,7 +123,17 @@ function threadPanelChoices(
 	};
 	if (!multiple) {
 		for (const choice of choices) add(choice.id, choice.label, choice.color);
-		if (key === 'stage' || !selected) add('', '未设置');
+		if (!selected) add('', '未设置');
+		if (
+			choices.length === threadOptionIcons.size &&
+			choices.every((item) => threadOptionIcons.has(item.id) && item.id === item.label.toLowerCase())
+		)
+			el(
+				wrap,
+				'div',
+				'vk-hint',
+				'Active 持续推进 · Secondary 偶尔推进 · Waiting 等外部条件 · Paused 主动暂停 · Incubating 酝酿 · Archived 归档',
+			);
 		if (selected && !controls.has(selected)) add(selected);
 		return () => [...controls.values()].find((input) => input.checked)?.value || '';
 	}
@@ -156,14 +173,12 @@ function threadPanelProperties(root: HTMLElement, config: ThreadConfig, row?: Th
 			return;
 		}
 		let read;
-		if (key === 'status' || key === 'stage') {
-			const choices = key === 'status' ? config.statuses : config.stages;
-			const initial = row
-				? row[key]
-				: key === 'status'
-					? (choices.find((s) => s.id === 'active')?.id ?? choices[0]!.id)
-					: '';
+		if (key === 'status') {
+			const choices = config.statuses;
+			const initial = row ? row.status : (choices.find((s) => s.id === 'active')?.id ?? choices[0]!.id);
 			read = threadPanelChoices(parent, key, choices, initial);
+		} else if (key === 'stage') {
+			read = threadStageInput(parent, config, typeof old === 'string' ? old : '');
 		} else if (key === 'domains') {
 			read = threadPanelChoices(parent, key, config.domainOptions || [], threadFieldValues(old));
 		} else {
@@ -177,6 +192,8 @@ function threadPanelProperties(root: HTMLElement, config: ThreadConfig, row?: Th
 			);
 			input.name = 'project-' + key;
 			input.title = property;
+			if (key === 'resume')
+				input.placeholder = '下一步做什么？例如，打开对照实验，补跑窗口为 32 的一组数据';
 			if (key === 'title' && row?.readme) input.placeholder = row.folder.split('/').pop() ?? '';
 			if ('rows' in input) input.rows = 2;
 			else {
@@ -197,7 +214,17 @@ function threadPanelProperties(root: HTMLElement, config: ThreadConfig, row?: Th
 	if (only) bind(root, only);
 	else {
 		if (row) bind(root, 'title');
-		for (const key of ['summary', 'status', 'stage', 'domains'] as const) bind(root, key);
+		for (const key of ['summary', 'status', 'stage'] as const) bind(root, key);
+		// 创建时可给出初始动作。后续统一从卡片铅笔追加历史，避免改了属性却被正文覆盖。
+		if (!row) bind(root, 'resume');
+		else
+			el(
+				root,
+				'div',
+				'vk-hint',
+				'恢复点 · ' + (row.resume || '尚未填写') + '。点卡片上的铅笔记录下一步。',
+			);
+		bind(root, 'domains');
 		const detail = group(root, '进展、日期与图标');
 		bind(detail, 'progress');
 		const dates = el(detail, 'div', 'vk-pair');
@@ -272,6 +299,7 @@ export function threadCreate(
 	app: App,
 	options: ThreadOptions,
 	onCreated: (file: TFile, fm: Raw, body: string) => void,
+	beside?: string,
 ) {
 	const t = options.thread;
 	if (t.preview || t.source === 'query') return;
@@ -284,22 +312,30 @@ export function threadCreate(
 			root.classList.add('vk-thread-panel');
 			const name = threadInput(root, '项目名称');
 			const modes = [{ id: 'readme', label: '项目文件夹 + README.md' }];
-			if (t.projectSource !== 'readme') modes.push({ id: 'note', label: '单篇 Markdown 笔记' });
-			const mode = threadChoice(
-				root,
-				'项目结构',
-				modes,
-				modes.length === 2 && t.createMode === 'note' ? 'note' : 'readme',
-			);
+			if (t.projectSource !== 'readme' || (beside !== undefined && inThreadInbox(t, beside)))
+				modes.push({ id: 'note', label: '单篇 Markdown 笔记' });
+			if (t.inboxFolder) modes.push({ id: 'inbox', label: '收件箱单篇 · ' + t.inboxFolder });
+			const initial =
+				beside !== undefined
+					? beside === t.inboxFolder && !!t.inboxFolder
+						? 'inbox'
+						: 'note'
+					: t.projectSource === 'readme'
+						? 'readme'
+						: t.createMode;
+			const mode = threadChoice(root, '项目结构', modes, initial);
 			mode.disabled = modes.length === 1;
-			const dir = threadInput(root, '父目录（留空为库根目录）', t.folder || '');
+			const dir = threadInput(root, '父目录（留空为库根目录）', beside ?? t.folder);
 			threadPathPicker(app, dir, true);
 			const pathHint = el(root, 'div', 'vk-hint');
 			const target = () => {
 				const title = name.value.trim().replace(/\.md$/i, '');
-				const folder = dir.value.trim().replace(/\/+$/, '');
+				const folder = (mode.value === 'inbox' ? t.inboxFolder : dir.value.trim()).replace(
+					/\/+$/,
+					'',
+				);
 				const base = (folder ? folder + '/' : '') + title;
-				const readme = t.projectSource === 'readme' || mode.value === 'readme';
+				const readme = mode.value === 'readme';
 				return {
 					title,
 					folder,
@@ -307,8 +343,17 @@ export function threadCreate(
 					path: base + (readme ? '/README.md' : '.md'),
 				};
 			};
-			const preview = () =>
-				(pathHint.textContent = name.value.trim() ? target().path : '填写项目名称后预览保存路径。');
+			const preview = () => {
+				const parent = dir.closest<HTMLElement>('.vk-picker-field');
+				if (parent) parent.hidden = mode.value === 'inbox';
+				pathHint.textContent = name.value.trim()
+					? target().path
+					: mode.value === 'inbox'
+						? t.inboxFolder + '/….md'
+						: mode.value === 'note'
+							? '选择已有项目目录，即可在其中并列新建一篇线程笔记。'
+							: '填写项目名称后预览保存路径。';
+			};
 			name.oninput = dir.oninput = mode.onchange = preview;
 			preview();
 			const collect = threadPanelProperties(root, t);
@@ -317,6 +362,8 @@ export function threadCreate(
 			threadPathPicker(app, tpl, false);
 			return async () => {
 				const { title, folder, dirPath, path } = target();
+				if (!dirPath && t.projectSource === 'readme' && !inThreadInbox(t, folder))
+					throw new Error('仅 README 模式下，请选择收件箱目录保存单篇线程。');
 				if (
 					!threadVaultPath(title) ||
 					/[/#[\]^]/.test(title) ||
@@ -325,6 +372,18 @@ export function threadCreate(
 					throw new Error('请输入有效的项目名，避免路径分隔符、文件保留字或双链特殊字符。');
 				if (folder && (!threadVaultPath(folder) || !vault.getFolderByPath(folder)))
 					throw new Error('请指定库内已有的父目录。');
+				if (
+					!dirPath &&
+					t.projectSource === 'auto' &&
+					!inThreadInbox(t, folder) &&
+					folder.split('/').pop() === title
+				) {
+					const readme = vault
+						.getFolderByPath(folder)
+						?.children.find((child) => /^readme\.md$/i.test(child.name));
+					if (readme && threadFromFile(app, options, vault.getFileByPath(readme.path)))
+						throw new Error('此目录已有主笔记。请为分支取一个与目录不同的名称。');
+				}
 				const { props, body } = await threadTemplate(vault, tpl.value.trim(), title, t.logHeading);
 				props.type = t.type;
 				const changes = collect();

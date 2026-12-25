@@ -71,6 +71,48 @@ export const templates: { label: string; spec: ViewSpec }[] = [
 		},
 	},
 	{
+		label: '图文流程 / 列表',
+		spec: {
+			version: 1,
+			type: 'flow',
+			variant: 'flow',
+			heading: '对照实验',
+			icon: 'workflow',
+			items: [
+				{
+					title: '提出问题',
+					description: '窗口长度如何影响预测误差？',
+					caption: '固定数据和随机种子',
+					icon: 'lightbulb',
+					color: 'blue',
+					background: true,
+				},
+				{
+					title: '短窗口',
+					description: '关注突变后的响应速度',
+					caption: '窗口长度 8',
+					icon: 'activity',
+					color: 'green',
+					background: true,
+					compare: {
+						title: '长窗口',
+						description: '关注稳定区间的波动幅度',
+						caption: '窗口长度 32',
+						icon: 'waves',
+						color: 'purple',
+						background: true,
+					},
+				},
+				{
+					title: '对比结果',
+					description: '分别记录两个区间的平均误差。',
+					icon: 'chart-column',
+					color: 'orange',
+				},
+			],
+		},
+	},
+	{
 		label: '资料集合',
 		spec: {
 			version: 1,

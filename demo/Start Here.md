@@ -4,6 +4,8 @@
 
 ## 试用路线
 
+打开 [[Flow and List|图文流程与列表]]，试着修改步骤、添加并排对比块，再从库内选一张缩略图。
+
 打开 [[Research Threads|科研线程]]，对照 [[Research Threads.base|Bases 预设]] 和 [[Research Threads.view|独立组件]]。在演示库内试写随记、调整阶段、关联文件。保存后打开对应的 Markdown 项目笔记核对变化。
 
 在 [[Library Details.base|九列资料库]] 中切换 List、Cards 和 Gallery。List 的属性名只在表头出现一次。卡片里悬停或在触屏上轻点年份等普通值可查看属性名。窄窗可以左右滑动列表，表头会与数据同步移动。

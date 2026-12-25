@@ -4,17 +4,18 @@ import { operators, type Filter } from './filters';
 import { button, dropdown, el } from './ui';
 import type { ViewSpec } from './view-config';
 
-/** 用户主动打开选择器时才列出 .view 文件。引用和模板复制共用列表。 */
+/** 用户主动打开选择器时才列出文件。默认只选 .view，缩略图单独限制图片扩展名。 */
 export class ViewPicker extends SuggestModal<TFile> {
 	private files: TFile[];
 	constructor(
 		app: App,
 		private choose: (file: TFile) => void,
 		placeholder = '选择一个 .view 文件作为新组件的模板',
+		extension: RegExp = /^view$/,
 	) {
 		super(app);
 		this.setPlaceholder(placeholder);
-		this.files = app.vault.getFiles().filter((file) => file.extension === 'view');
+		this.files = app.vault.getFiles().filter((file) => extension.test(file.extension));
 	}
 	getSuggestions(query: string) {
 		return this.files.filter((file) => file.path.toLowerCase().includes(query.toLowerCase()));

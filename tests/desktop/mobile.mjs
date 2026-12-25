@@ -78,13 +78,39 @@ export async function testMobile({ send, evaluate, invoke, capture }) {
 	await evaluate('window.vkDesktopProbe.app.emulateMobile(true)');
 	await delay(1000);
 	assert.ok(await evaluate('window.vkDesktopProbe.app.isMobile && matchMedia("(pointer:coarse)").matches'));
+	await invoke('open', 'Flow and List.md', 'preview', '.vk-flow');
+	await invoke('checkFlow', true);
+	await size(390, 1350);
+	await read('.markdown-preview-view', 'node.scrollTo({top:0,behavior:"instant"})');
+	await delay(250);
+	await capture('phone-flow');
+	await size(390, 844);
+	await invoke('openFlowEditor');
+	await size(320, 640);
+	assert.ok(
+		await read('.vk-editor .vk-form', 'node.scrollWidth <= node.clientWidth+1'),
+		'Flow form overflow',
+	);
+	await tap('.vk-editor .vk-compare');
+	await tap('.vk-editor [aria-label="取消"]');
+	await size(390, 844);
+	await invoke('closeLeaf');
 	await invoke('open', 'Research Threads.view', null, '.vk-thread');
 	await invoke('checkThreads');
 	assert.ok(
 		await read('.vk-thread-grid', 'node.scrollWidth <= node.clientWidth+2'),
 		'Research cards overflow',
 	);
+	await size(390, 1000);
 	await capture('phone-threads');
+	await size(390, 844);
+	await tap('.vk-thread-stage');
+	await tap('.vk-thread-editor input[name="project-stage"]');
+	await send('Input.insertText', { text: '，缺一个对照' });
+	assert.ok(
+		await read('.vk-thread-editor input[name="project-stage"]', 'node.value.includes("缺一个对照")'),
+	);
+	await tap('.vk-thread-editor [aria-label="取消"]');
 	await tap('.vk-thread-new');
 	await tap('.vk-thread-editor [aria-label="取消"]');
 	await invoke('closeLeaf');
@@ -148,7 +174,17 @@ export async function testMobile({ send, evaluate, invoke, capture }) {
 	}
 	await size(390, 440);
 	await tap('.vk-editor .vk-save');
+	// 部分移动主题在关闭动画结束后才卸载模态框。等待实际移除，并验证写入内容。
+	for (let i = 0; i < 20 && (await evaluate('!!document.querySelector(".vk-editor")')); i++)
+		await delay(100);
 	assert.equal(await evaluate('!!document.querySelector(".vk-editor")'), false);
+	assert.ok(
+		await read(
+			'.vk-file .vk-framework .vk-icon',
+			'node.style.getPropertyValue("--vk-ink").includes("green")',
+		),
+		'Saved icon color not applied',
+	);
 	await size(390, 844);
 	await invoke('closeLeaf');
 	for (const mode of ['preview', 'source']) {
